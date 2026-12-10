@@ -7,7 +7,7 @@ Read the [writing guide](https://github.com/MarkTripoli/skills/blob/main/shared/
 
 # Explain a change
 
-Each page shows what a finished change does, from real recordings, captured output and measured numbers, for one reader persona. Every page comes from one template and one stylesheet. The persona file decides who reads it, what it shows, in what order, the tone and the words to avoid; people who do not read code edit those files. The Slack message is plain text in the same voice for a person to post. It is unrelated to `slack-coordinator`, and the skill never sends it.
+Each page shows what a finished change does, from real recordings, captured output and measured numbers, for one reader persona. Every page comes from one template and one stylesheet. The persona file decides who reads it, what it shows, in what order, the tone and the words to avoid; people who do not read code edit those files. The Slack message is plain text in the same voice for a person to post. The skill never sends it.
 
 ## Inputs
 

@@ -1,4 +1,4 @@
-<!-- guide: Slack message. Reader: anyone who meets the change in a channel or DM without opening a page, most often a leader. Slack mrkdwn only: *bold*, _italic_, • bullets, <url|label> links; no tables or headings. Text for a person to post; the skill never sends it, and it has nothing to do with slack-coordinator run messages. Repeat a bullet per item; the line under the measured bullets says what the numbers do not cover; drop a line the evidence has nothing for, and the page link when no page is published. -->
+<!-- guide: Slack message. Reader: anyone who meets the change in a channel or DM without opening a page, most often a leader. Slack mrkdwn only: *bold*, _italic_, • bullets, <url|label> links; no tables or headings. Text for a person to post; the skill never sends it. Repeat a bullet per item; the line under the measured bullets says what the numbers do not cover; drop a line the evidence has nothing for, and the page link when no page is published. -->
 *TL;DR: {one_line_outcome}*
 
 *Before*

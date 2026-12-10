@@ -87,11 +87,9 @@ node scripts/install.mjs oh-my-pi codex --yes
 
 Start a new agent session afterward. Existing sessions retain their loaded instructions. The installer preserves unrelated skills, configuration outside its managed worker block, task artifacts, and worktrees.
 
-## Jira issue bodies
+## Jira-backed delivery
 
-Use standalone [`jira-issue-hierarchy`](../skills/integrations/jira-issue-hierarchy/SKILL.md) and its [portable policy and Markdown bodies](../skills/integrations/jira-issue-hierarchy/references/jira-issue-templates/README.md) for a new Jira feature. Resolve the selected project and inspect its hierarchy, fields, QA labels and transitions before adapting templates. Plan Epics and Stories first; create implementation children when work starts. `video-iterative-orchestration` installs this companion for Jira work.
-
-For a single `/deliver` ticket, [jira-issue-refinement](../skills/integrations/jira-issue-refinement/SKILL.md) reads the live issue and context before planning, saves confirmed functional specifications, QA steps, open questions, and exact plan deltas in a task artifact, and leaves Jira unchanged. An existing plan or outline is revised before implementation. A description rewrite requires separate approval for each ticket. Use the stronger model for planning/orchestration and delegated economy-model workers for bounded execution. Apply [SLICING.md](../shared/SLICING.md) before implementation; split a near-10,000-line or otherwise unreviewable PR into a small number of independent child PRs. When configured, `slack-coordinator` starts one run and its saved `slack_run_id` carries status and owner input across stages. UI delivery calls for tablet and mobile video plus screenshots in the PR's `## UI Evidence`, then current-head pipeline and review follow-up.
+For a single `/deliver` ticket, the agent reads the live issue and context before planning and leaves Jira unchanged; a description rewrite requires separate approval for each ticket. Use the stronger model for planning/orchestration and delegated economy-model workers for bounded execution. Apply [SLICING.md](../shared/SLICING.md) before implementation; split a near-10,000-line or otherwise unreviewable PR into a small number of independent child PRs. UI delivery calls for tablet and mobile video plus screenshots in the PR's `## UI Evidence`, then current-head pipeline and review follow-up.
 
 ## Tool approval preflight
 
@@ -149,13 +147,13 @@ Each group has one page that says what its skills produce and which to pick. Ins
 | Quality | `assess-merge-risk`, `blast-radius`, `two-axis-review`, `retrospect` | [quality](../workflows/quality.md) |
 | Engineering | `codebase-design`, `diagnosing-bugs`, `typescript-best-practices`, `wizard` | [engineering](../workflows/engineering.md) |
 | Authoring | `author-skill`, `skill-doctor` | [authoring](../workflows/authoring.md) |
-| Integrations | `jira-issue-hierarchy`, `jira-issue-refinement`, `gitlab-inline-comments`, `slack-coordinator`, `figma-design-system-sync`, `flutter-ui-performance`, `coasts`, `simview` | [integrations](../workflows/integrations.md) |
+| Integrations | `coasts`, `simview` | [integrations](../workflows/integrations.md) |
 
 [`static-implementation-audit`](../skills/delivery/static-implementation-audit/SKILL.md) audits ticket, design and code with submitted-video review; it needs accessible source material and is not runtime proof. `/land-pr-stack <explicit PR scope>` lands a selected stack only with recorded merge authority.
 
 ## Where things live
 
-- Skills: `skills/<group>/<name>/SKILL.md`; groups are `delivery`, `understanding`, `writing`, `quality`, `engineering`, `authoring` and `integrations`. Slack daemon built + installed apart; see [Slack coordinator](slack-coordinator.md).
+- Skills: `skills/<group>/<name>/SKILL.md`; groups are `delivery`, `understanding`, `writing`, `quality`, `engineering`, `authoring` and `integrations`.
 - Task doc: `<task-root>/<slug>/task.md`, authoritative `index.json` and immutable semantic artifacts, local to the worktree. Default root `.agents/tasks`; configured roots and explicit existing task directories follow the shared contract.
 
 Worktree belong owner. No kill old/dead-run worktree as install cleanup.

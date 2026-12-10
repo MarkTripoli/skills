@@ -98,4 +98,4 @@ Share, invite reviewers, comment, or set `Status` to an outcome only on the user
 
 ## Hand off
 
-When the user asks what comes next: `/create-tdd` for a technical design of an accepted RFC, the jira-issue-hierarchy skill for Epics and Stories when the team uses Jira, `/product-brief` for a brief builders work from, `/explain` once the change shipped, `/show-me` to draw one part.
+When the user asks what comes next: `/create-tdd` for a technical design of an accepted RFC, `/product-brief` for a brief builders work from, `/explain` once the change shipped, `/show-me` to draw one part.

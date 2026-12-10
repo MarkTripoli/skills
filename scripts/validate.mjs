@@ -20,7 +20,7 @@ const rootIndex = args.indexOf("--root");
 const root = rootIndex === -1 ? repoRoot : path.resolve(args[rootIndex + 1] ?? "");
 const generated = root !== repoRoot;
 
-const EXPECTED_SKILL_COUNT = 83;
+const EXPECTED_SKILL_COUNT = 77;
 const SHARED_LINKS = {
   "shared/WRITING.md": "https://github.com/MarkTripoli/skills/blob/main/shared/WRITING.md",
   "shared/CONVENTIONS.md": "https://github.com/MarkTripoli/skills/blob/main/shared/CONVENTIONS.md",
@@ -86,8 +86,6 @@ const ANSWER_INVENTORY = {
   "iterate-structure-outline/references/structure_outline_final_answer.md": "implement-outline",
   "iterate-tdd/references/tdd_final_answer.md": "create-plan",
   "iterate-tdd/references/tdd_review_answer.md": "iterate-tdd",
-  "jira-issue-refinement/references/refinement_applied_answer.md": TERMINAL_ANSWER,
-  "jira-issue-refinement/references/refinement_draft_answer.md": TERMINAL_ANSWER,
   "record-evidence/references/evidence_baseline_answer.md": BASELINE_VARIANTS,
   "record-evidence/references/evidence_final_answer.md": "iterate-evidence",
   "record-evidence/references/evidence_standalone_answer.md": TERMINAL_ANSWER,

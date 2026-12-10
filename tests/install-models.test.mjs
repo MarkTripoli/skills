@@ -171,7 +171,7 @@ test("every relative link in an installed skill or worker resolves in the instal
   const only = plan({ targets: ["claude-code"], skillNames: ["agent-slack-control-plane"], home: part, cwd: part, env });
   apply(only, { built: buildTrees(only, tmpdir()), uninstall: false, home: part });
   const worker = fs.readFileSync(path.join(part, ".claude", "agents", "agent-slack-control-plane.md"), "utf8");
-  assert.match(worker, /\]\(\.\.\/skills\/(slack-coordinator|agent-slack-control-plane)\/|\]\(https:\/\/github\.com\/MarkTripoli\/skills\/blob\/main\/skills\/slack-coordinator\/SKILL\.md\)/);
+  assert.match(worker, /\]\(\.\.\/skills\/agent-slack-control-plane\//);
 });
 
 test("Claude Code and Oh My Pi workers link an installed skill as ../skills/<name>/…", () => {

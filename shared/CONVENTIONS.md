@@ -12,15 +12,13 @@ Task lives in `<task-root>/<slug>/` under the project root; default root `.agent
 
 ## task.md
 
-`task.md` records the request; new tasks also initialize a valid empty `index.json` (`skills.task-index/v1`). Legacy tasks genuinely lacking the index stay legacy, never silently migrate. Frontmatter keys: `slug`, `title`, `workflow`, `created` (ISO date); epic children also carry `parent`, `base`, `depends_on`. Optional keys: `branch` (epic child's branch), `issue` (GitHub issue number the child tracks, written by `start-epic-delivery` and linked by its PR), `gates` (`plan` or `none`), `routed_by` (`deliver` when that skill routed it), `slack_run_id`, and `slack_channel` with `slack_thread_ts` (written by `deliver`; see [Slack feature thread](#slack-feature-thread)). Body = user's request verbatim, then the sections `## Status` (the current stop condition and its unblock check) and `## Decisions` (dated: decision, owner, reason), both written by `deliver`.
+`task.md` records the request; new tasks also initialize a valid empty `index.json` (`skills.task-index/v1`). Legacy tasks genuinely lacking the index stay legacy, never silently migrate. Frontmatter keys: `slug`, `title`, `workflow`, `created` (ISO date); epic children also carry `parent`, `base`, `depends_on`. Optional keys: `branch` (epic child's branch), `issue` (GitHub issue number the child tracks, written by `start-epic-delivery` and linked by its PR), `gates` (`plan` or `none`), `routed_by` (`deliver` when that skill routed it), and `slack_channel` with `slack_thread_ts` (written by `deliver`; see [Slack feature thread](#slack-feature-thread)). Body = user's request verbatim, then the sections `## Status` (the current stop condition and its unblock check) and `## Decisions` (dated: decision, owner, reason), both written by `deliver`.
 
 `workflow` records the delivery chain: `full`, `lean`, `prd`, `oneshot`, `bugfix`, `epic`, or `program`; default `full`. `resolve-reviews` and `epic-wave` continue existing tasks. Chains are in [workflows/delivery.md](../workflows/delivery.md).
 
 A skill given no task directory, and finding none whose `task.md` matches the request, opens the task worktree first, then picks a slug, writes `task.md`, initializes `index.json` and reports the path. Before writing it, if `git check-ignore -q <task-root>/<slug>/task.md` reports it is NOT ignored, append `/<task-root>/` to `$(git rev-parse --git-common-dir)/info/exclude`; that local exclude is shared by all worktrees and never commits. Never edit or commit the project `.gitignore`. Outside git: save artifacts in place.
 
 For `/deliver` feature work, keep a `## Delivery brief` after the verbatim request: observed Jira key and URL, branch base and SHA, decision authority, requested UI surfaces, evidence destination, PR follow-up, model roles, delegation, PR size decision, and unresolved ticket gaps. It carries standing defaults into fresh phases without changing the request. No phase treats an inferred requirement as a Jira fact. Authorization the developer gives up front for decisions and review repairs covers later phases; external actions outside it need their own authority.
-
-For Jira-backed tasks, the current `research.jira` artifact (`type: jira-refinement`) records the live issue snapshot, confirmed specifications, QA guide and `## Planning impact` before implementation. It is a draft source for PRD, outline or plan work, not approval to edit Jira. A later refinement requires reconciling the existing plan or outline before implementation resumes. Proposed behavior stays labeled until confirmed.
 
 Example:
 
@@ -36,10 +34,7 @@ Add a --verbose flag to the CLI.
 
 ## Slack feature thread
 
-Task whose `task.md` has `slack_run_id` uses the `slack-coordinator` CLI for one run thread. `deliver` saves the ID returned by `run start` before work begins. Only the orchestrator sends `run event`, calls `run check` immediately before a mutation, handles owner input with `run resolve`, and calls `run finish` with the observed outcome; workers and reviewers never send them. A standalone phase run by hand on a task with a run ID acts as the orchestrator. Such a task never uses the direct Slack API; see [coordinator mode](../skills/delivery/agent-slack-control-plane/SKILL.md#coordinator-mode).
-
-Without coordinator mode, a task with `slack_thread_ts` uses the one direct feature thread `deliver` opened. A phase posts one blocker reply only when a human answer is required and no artifact or repository file supplies it, per [feature-thread mode](../skills/delivery/agent-slack-control-plane/references/feature-thread.md#feature-thread-mode); ordinary handoffs are not blockers. With `SLACK_AGENT_OWNER_ID` set, read the thread at least once a minute while waiting; the first owner reply or session answer wins. `describe-pr` edits the root with the PR-open state; follow-up edits it with observed checks. Direct Slack failure does not block product work unless the request made Slack a gate.
-
+A task with `slack_thread_ts` uses the one direct feature thread `deliver` opened. A phase posts one blocker reply only when a human answer is required and no artifact or repository file supplies it, per [feature-thread mode](../skills/delivery/agent-slack-control-plane/references/feature-thread.md#feature-thread-mode); ordinary handoffs are not blockers. With `SLACK_AGENT_OWNER_ID` set, read the thread at least once a minute while waiting; the first owner reply or session answer wins. `describe-pr` edits the root with the PR-open state; follow-up edits it with observed checks. Direct Slack failure does not block product work unless the request made Slack a gate.
 
 ## Task worktree
 

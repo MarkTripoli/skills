@@ -22,16 +22,14 @@ export const ARTIFACT_SERIES = Object.freeze({
   'visual-reference': ["design", "visual"],
   'feature-contract': ["design", "contract"],
   'feature-conformance': ["review", "conformance"],
-  'jira-refinement': ["research", "jira"],
   'delivery-disposition': ["delivery", "disposition"],
   'submission-closure': ["delivery", "closure"],
-  'jira-breakdown': ['planning', 'jira'], 'jira-story-start': ['implementation', 'jira'], 'qa-readiness': ['review', 'qa'],
   babysit: ['supervision', 'babysit'],
 });
 
 const semanticName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/; const digestPattern = /^[a-f0-9]{64}$/;
 const rootKeys = new Set(['$schema', 'schemaVersion', 'task', 'generation', 'artifactSeries']); const seriesKeys = new Set(['current', 'iterations']);
-const iterationKeys = new Set(['id', 'iteration', 'path', 'sha256', 'type', 'status', 'summary', 'supersedes']); const artifactStatuses = Object.freeze({ 'jira-breakdown': ['draft', 'applied'], 'jira-story-start': ['draft', 'applied'], 'qa-readiness': ['passed', 'blocked'], 'jira-refinement': ['draft', 'applied'], 'plan-review': ['approve', 'changes'], 'slice-review': ['approve', 'changes'], 'final-review': ['approve', 'changes'], 'evidence-baseline': ['passed', 'failed', 'blocked', 'untested'], 'group-review': ['findings', 'clean'], reproduction: ['reproduced', 'not-reproduced'], verification: ['passed', 'failed', 'blocked'], 'code-review': ['clean', 'findings', 'blocked'], 'app-test': ['passed', 'failed', 'blocked'], 'pr-review': ['approved', 'pending', 'blocked'], evidence: ['passed', 'untested', 'failed', 'blocked'], 'evidence-iteration': ['in-progress', 'passed', 'blocked', 'failed'] });
+const iterationKeys = new Set(['id', 'iteration', 'path', 'sha256', 'type', 'status', 'summary', 'supersedes']); const artifactStatuses = Object.freeze({ 'plan-review': ['approve', 'changes'], 'slice-review': ['approve', 'changes'], 'final-review': ['approve', 'changes'], 'evidence-baseline': ['passed', 'failed', 'blocked', 'untested'], 'group-review': ['findings', 'clean'], reproduction: ['reproduced', 'not-reproduced'], verification: ['passed', 'failed', 'blocked'], 'code-review': ['clean', 'findings', 'blocked'], 'app-test': ['passed', 'failed', 'blocked'], 'pr-review': ['approved', 'pending', 'blocked'], evidence: ['passed', 'untested', 'failed', 'blocked'], 'evidence-iteration': ['in-progress', 'passed', 'blocked', 'failed'] });
 
 function object(value, label) { if (value === null || Array.isArray(value) || typeof value !== 'object') throw new Error(`Artifact index ${label} must be an object`); return value; }
 function keys(value, allowed, label) {
@@ -40,7 +38,7 @@ function keys(value, allowed, label) {
 function text(value, label) { if (typeof value !== 'string' || !value.trim()) throw new Error(`Artifact index ${label} must be a non-empty string`); }
 function validateArtifactStatus(type, status, file) {
   const allowed = artifactStatuses[type]; if (allowed && !allowed.includes(status)) throw new Error(`${file}: invalid ${type} status ${status}`);
-  if (!allowed && Object.hasOwn(ARTIFACT_SERIES, type) && !['feature-contract', 'feature-conformance', 'jira-refinement', 'delivery-disposition', 'submission-closure', 'visual-reference'].includes(type) && status !== null) throw new Error(`${file}: ${type} status must be null`);
+  if (!allowed && Object.hasOwn(ARTIFACT_SERIES, type) && !['feature-contract', 'feature-conformance', 'delivery-disposition', 'submission-closure', 'visual-reference'].includes(type) && status !== null) throw new Error(`${file}: ${type} status must be null`);
 }
 function validateRecord(record, identity, position, identities, paths) {
   object(record, `${identity} iteration ${position + 1}`); keys(record, iterationKeys, `${identity} iteration ${position + 1}`);

@@ -20,7 +20,7 @@ const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8",
 const split = (text) => text.split("\n").filter(Boolean);
 
 // Installing iterate-evidence also installs its dependency closure (see SKILL_DEPENDENCIES in scripts/install.mjs).
-export const expectedInstalledSkills = "agent-slack-control-plane,deliver,iterate-evidence,jira-issue-refinement,record-evidence,route-model,typed-judgment";
+export const expectedInstalledSkills = "agent-slack-control-plane,deliver,iterate-evidence,record-evidence,route-model,typed-judgment";
 // An authorized repair may stay uncommitted (the skill records a dirty tree as base SHA plus patch); any other dirt fails.
 export const dirtyProblems = (porcelain) => porcelain.split("\n").map((line) => line.trim()).filter((line) => line && !/^M (app\.js|check\.mjs)$/.test(line));
 
@@ -197,8 +197,8 @@ export async function inspectEvidenceTrace(file, imageDir = null) {
 // Providers whose OAuth token OMP accepts from the environment; the isolated viewer case exports exactly one.
 const isolatedCredentialEnv = { "openai-codex": "OPENAI_CODEX_OAUTH_TOKEN", anthropic: "ANTHROPIC_OAUTH_TOKEN" };
 
-// The environment of the live subject. Slack stays out of reach in both shapes: no SLACK_* variables, a failing slack-coordinator
-// stub first on PATH. The isolated viewer case keeps nothing else of the operator's, only its one provider credential.
+// The environment of the live subject. Slack stays out of reach in both shapes: no SLACK_* variables and a missing
+// Slack env file. The isolated viewer case keeps nothing else of the operator's, only its one provider credential.
 export function subjectEnvironment({ isolated, observer, pauseFile = null, blocked = false, home = null, credential = null, playwright = null }) {
   if (!blocked) return { ...isolated, ITERATE_EVIDENCE_OBSERVER: observer, ...(pauseFile ? { ITERATE_EVIDENCE_CAPTURE_PAUSE: pauseFile } : {}) };
   return {

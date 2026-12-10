@@ -174,14 +174,11 @@ export const expect = {
 
 export const failures = (...checks) => checks.flat().filter(Boolean);
 
-// The environment a live session runs in: the operator's Slack services stay out of reach. No `SLACK_*` variables, a direct-thread
-// env file that does not exist, and a failing `slack-coordinator` stub ahead of the real one on PATH. This hides the usual routes;
-// it is not a sandbox (an absolute path to the daemon or its socket under HOME still works).
+// The environment a live session runs in: the operator's Slack stays out of reach. No `SLACK_*` variables and a direct-thread
+// env file that does not exist. This hides the usual routes; it is not a sandbox.
 export function isolatedEnv(env = process.env) {
   const out = Object.fromEntries(Object.entries(env).filter(([k]) => !/^SLACK_/i.test(k)));
   const stubs = fs.mkdtempSync(path.join(env.TMPDIR ?? "/tmp", "no-slack-"));
-  fs.writeFileSync(path.join(stubs, "slack-coordinator"), "#!/bin/sh\necho 'slack-coordinator is unavailable in evals' >&2\nexit 1\n", { mode: 0o755 });
-  out.PATH = [stubs, env.PATH].filter(Boolean).join(path.delimiter);
   out.SLACK_AGENT_ENV_FILE = path.join(stubs, "no-such-slack-env");
   return out;
 }

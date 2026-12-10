@@ -44,12 +44,8 @@ The canonical series for each artifact type, exactly as `ARTIFACT_SERIES` in `sh
 | `visual-reference` | `design.visual` |
 | `feature-contract` | `design.contract` |
 | `feature-conformance` | `review.conformance` |
-| `jira-refinement` | `research.jira` |
 | `delivery-disposition` | `delivery.disposition` |
 | `submission-closure` | `delivery.closure` |
-| `jira-breakdown` | `planning.jira` |
-| `jira-story-start` | `implementation.jira` |
-| `qa-readiness` | `review.qa` |
 | `babysit` | `supervision.babysit` |
 
 Distinct series never share iterations. Several general reviews of one type are iterations of one series, while different review kinds (`review.code`, `review.fixes`, `review.verification`, `review.browser`, `review.comments`, `pull-request.review`) remain separate durable series with their own current pointers.

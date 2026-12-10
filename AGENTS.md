@@ -21,4 +21,4 @@ Map for changing this repository. For using the installed skills, read [docs/che
 - Fix a recurring agent failure with a check, test or eval, not with emphasis or restated rules. A new orchestration layer lands only with an eval showing it beats plain `/deliver`.
 - Commits follow `scripts/check-commits.mjs`; user-facing changes add a `.changeset/` entry.
 
-Personal invariants: preserve `@marktripoli/skills`, GitHub identity/publication, indexed immutable artifacts and configurable task roots, strict hosted proof and custom hooks, opt-in security, Slack assistant/DM/standing tasks, `.omo/`, eval recordings, historical tasks and owner worktrees. New reviews bind observed head/source/model/checkpoint; never directory-scan indexed tasks.
+Personal invariants: preserve `@marktripoli/skills`, GitHub identity/publication, indexed immutable artifacts and configurable task roots, strict hosted proof and custom hooks, opt-in security, `.omo/`, eval recordings, historical tasks and owner worktrees. New reviews bind observed head/source/model/checkpoint; never directory-scan indexed tasks.

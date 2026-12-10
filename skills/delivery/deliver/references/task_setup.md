@@ -6,7 +6,7 @@ New task slug from the title: lowercase, punctuation to spaces, drop `a an the t
 
 Open the task worktree per the conventions before writing `<task-root>/<slug>/task.md`: fetch `origin`, resolve `origin/main`, cut from that exact commit and record its SHA (an explicit base wins; if fetching fails or `origin/main` is missing, state the observed fallback).
 
-`task.md` frontmatter: `slug`, `title`, `workflow`, `gates`, `routed_by: deliver`, `created`, `base`. The original request is the first body section, then `## Delivery brief`, `## Status` (the current stop condition and any unblock check) and `## Decisions` (dated: decision, owner, reason). Brief lines: `Jira source`, `Jira refinement artifact`, `Base and SHA`, `Decision authority`, `Functional requirements`, `QA repro steps`, `Acceptance criteria`, `UI surfaces`, `PR evidence`, `PR follow-up`, `Model roles`, `Delegation`, `PR sizing`, `Open gaps`. An unattended authorization is preserved in the brief.
+`task.md` frontmatter: `slug`, `title`, `workflow`, `gates`, `routed_by: deliver`, `created`, `base`. The original request is the first body section, then `## Delivery brief`, `## Status` (the current stop condition and any unblock check) and `## Decisions` (dated: decision, owner, reason). Brief lines: `Jira source`, `Base and SHA`, `Decision authority`, `Functional requirements`, `QA repro steps`, `Acceptance criteria`, `UI surfaces`, `PR evidence`, `PR follow-up`, `Model roles`, `Delegation`, `PR sizing`, `Open gaps`. An unattended authorization is preserved in the brief.
 
 ## Workflow
 
@@ -28,9 +28,9 @@ Size before building with `shared/SLICING.md`: one independently mergeable, one-
 
 ## Jira and Slack
 
-For a Jira URL or key, run `jira-issue-refinement` read-only after opening the task and before planning; save its artifact and reconcile its `## Planning impact` before implementation. A sparse ticket never licenses invented behavior. Change Jira only with ticket-specific approval.
+For a Jira URL or key, read the live issue, its comments and links read-only after opening the task and before planning. A sparse ticket never licenses invented behavior. Change Jira only with ticket-specific approval.
 
-Slack, one mode per task: with the `slack-coordinator` executable and daemon configured, run `slack-coordinator run start` once and save `slack_run_id`. If it fails, note why in `## Decisions`, then use direct feature-thread mode if configured, else go on without Slack; stop only if the request made Slack a gate. With just the operator Slack file configured, use direct feature-thread mode and save `slack_channel` and `slack_thread_ts`.
+Slack: with the operator Slack file configured, use direct feature-thread mode and save `slack_channel` and `slack_thread_ts`; otherwise go on without Slack. Stop only if the request made Slack a gate.
 
 ## Model profile
 
