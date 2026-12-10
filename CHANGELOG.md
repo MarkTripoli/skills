@@ -1,5 +1,15 @@
 # @marktripoli/skills
 
+## 6.0.0
+
+### Major Changes
+
+- [#165](https://github.com/MarkTripoli/skills/pull/165) [`a00af8f`](https://github.com/MarkTripoli/skills/commit/a00af8f78222639c04a8f08b496402899b51649a) Thanks [@Triippz](https://github.com/Triippz)! - Remove the `figma-design-system-sync`, `flutter-ui-performance`, `gitlab-inline-comments`, `jira-issue-hierarchy`, `jira-issue-refinement` and `slack-coordinator` skills, the Slack coordinator daemon and its docs, and the Jira artifact types (`jira-refinement`, `jira-breakdown`, `jira-story-start`, `qa-readiness`). `agent-slack-control-plane` keeps feature-thread and Jira-run modes; `/deliver` reads Jira issues directly.
+
+### Minor Changes
+
+- [#167](https://github.com/MarkTripoli/skills/pull/167) [`8da31d3`](https://github.com/MarkTripoli/skills/commit/8da31d3d2c31616c4a0509e869b1d555454c802b) Thanks [@Triippz](https://github.com/Triippz)! - Add the `developer-docs` skill, which writes API references, SDK references, quickstarts, tutorials, how-to guides, concept pages, migration guides and troubleshooting pages from the code. Every name, default, limit and error on the page comes from a cited source line, and every code sample is run or marked untested. Learning pages open with the stakes and frame each output, a set of pages shares one setup and a reading path, and each page is graded against a quality bar drawn from the Stripe, Slack, shadcn/ui and react.dev docs.
+
 ## 5.2.0
 
 ### Minor Changes
