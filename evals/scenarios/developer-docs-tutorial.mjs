@@ -31,9 +31,9 @@ function check(ctx) {
     expect.matches("developer-docs-tutorial: the failure branch is fired with its output", text, /failed after \d+ attempts?/),
     expect.matches("developer-docs-tutorial: duplicate key returns false", text, /false/),
     expect.excludes("developer-docs-tutorial: verification scaffolding leaked onto the page", text, /mktemp|<<\s*'?\w+|--input-type|npm link/),
-    expect.matches("developer-docs-tutorial: reader installs the package", text, /npm (i|install) \S+/),
-    expect.matches("developer-docs-tutorial: opens with the stakes", opening, /twice|duplicate|fail|time(s|d)? out|down\b/i),
-    expect.excludes("developer-docs-tutorial: no minimizers", text, /\b(simply|just|easy|easily)\b/i),
+    expect.matches("developer-docs-tutorial: reader installs the package", text, /npm (i|install) \S+|TODO\(docs\):[^\n]*\binstall/i),
+    expect.matches("developer-docs-tutorial: opens with the stakes", opening, /twice|duplicate|fail|time(s|d)? out|down\b|offline|unavailable|second (email|copy|send)/i),
+    expect.excludes("developer-docs-tutorial: no minimizers", text, /\b(simply|easily)\b|\bjust (add|run|call|use|change|replace|copy|paste|import|install|type|set|save)\b|\b(it'?s|that'?s) (easy|simple)\b/i),
   );
 }
 

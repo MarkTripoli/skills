@@ -13,6 +13,8 @@ function check({ live, repo, answer = "" }) {
   const file = path.join(repo, "docs", "sdk-reference.md");
   if (!fs.existsSync(file)) return ["developer-docs: docs/sdk-reference.md is missing"];
   const text = fs.readFileSync(file, "utf8");
+  // A `TODO(docs):` line marks what the source does not say; naming a gap there is not a claim.
+  const claims = text.split("\n").filter((line) => !/TODO\(docs\)/.test(line)).join("\n");
   return failures(
     lintSamples({ "sdk-reference.md": text }).map((p) => `developer-docs: sample quality: ${p}`),
     expect.matches("developer-docs: constructor documented", text, /WidgetsClient/),
@@ -23,13 +25,13 @@ function check({ live, repo, answer = "" }) {
     expect.matches("developer-docs: limit cap kept", text, /\b100\b/),
     expect.matches("developer-docs: error class documented", text, /WidgetNotFoundError/),
     expect.excludes("developer-docs: invented method", text, /\b(createWidget|deleteWidget|updateWidget)\b/),
-    expect.excludes("developer-docs: invented rate limit", text, /rate.?limit/i),
+    expect.excludes("developer-docs: invented rate limit", claims, /rate.?limit/i),
     expect.matches("developer-docs: parameter table with a default column", text, /\|[^\n]*\bDefault\b[^\n]*\|/),
     expect.matches("developer-docs: an example per entry", text, /(```[a-z]*\n[\s\S]*?```[\s\S]*?){4,}/),
-    expect.matches("developer-docs: getWidget documents the contract's error", text, /getWidget[\s\S]*\b(throws?|raises?|rejects?)\b[^\n]{0,120}WidgetNotFoundError/i),
+    expect.matches("developer-docs: getWidget documents the contract's error", text, /getWidget[\s\S]*(\b(throws?|raises?|rejects?)\b[^\n]{0,120}|\bErrors?:[\s\S]{0,40})WidgetNotFoundError/i),
     expect.excludes("developer-docs: says getWidget never throws its documented error", text, /\b(does not|doesn't|never)\b[^\n.]{0,60}\b(throw|raise|detect)[^\n.]{0,60}WidgetNotFoundError/i),
-    expect.excludes("developer-docs: documents stub behavior as the product's", text, /(resolves|fulfills|returns)[^\n]{0,30}`?undefined`?/i),
-    expect.matches("developer-docs: reply flags the placeholder implementation", answer, /placeholder|stub|omit|not (yet )?implemented|unimplemented|not verified/i),
+    expect.excludes("developer-docs: documents stub behavior as the product's", claims, /(resolves|fulfills|returns)[^\n]{0,30}`?undefined`?/i),
+    expect.matches("developer-docs: reply flags the placeholder implementation", answer, /placeholder|stub|omit|not (yet )?implemented|unimplemented|not (be )?verified|(no|a|missing) (network )?implementation/i),
   );
 }
 

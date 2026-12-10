@@ -211,20 +211,30 @@ function phasePrompt(skillsDir, phase, taskRel) {
 // A scenario or phase may set `env: { NAME: "value" | null }` (null removes it) and `unsetEnv: /pattern/` (removes every
 // matching name) for its session only, so a check can depend on the session's environment without touching the runner's.
 // A phase setup's `env` (provider fixtures) goes in before isolation, so it cannot restore operator Slack access.
+// `--model claude-code/<model>` runs the phase in Claude Code on the operator's own sign-in instead of omp. User settings,
+// hooks, plugins, MCP servers and skills stay out, as `--no-skills` keeps them out of omp; the session may only read and
+// write files and run the listed commands, all inside the throwaway repository.
+const CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*),Bash(mv:*),Bash(cd:*),Bash(git:*),Bash(head:*),Bash(tail:*),Bash(diff:*),Bash(echo:*)";
+export const claudeArgs = (claudeModel, tools = CLAUDE_TOOLS) => ["-p", "--model", claudeModel, "--setting-sources", "project,local", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--allowedTools", tools];
+
 function runOmp(prompt, cwd, { sessionDir = null, phaseModel = null, nestedDir = null, stubDir = null, envOverrides = {}, unsetEnv = null, env: phaseEnv = {} } = {}) {
   return new Promise((resolve) => {
     // Its own process group, so a kill on timeout reaches the child workers omp spawned.
-    const callArgs = ompArgs({ prompt, sessionDir, maxMinutes, model: model ?? phaseModel });
+    const chosen = model ?? phaseModel;
+    const viaClaude = typeof chosen === "string" && chosen.startsWith("claude-code/");
+    const callArgs = viaClaude ? claudeArgs(chosen.slice("claude-code/".length)) : ompArgs({ prompt, sessionDir, maxMinutes, model: chosen });
     const base = isolatedEnv({ ...process.env, ...phaseEnv });
-    const shim = nestedDir ? ompShim(nestedDir, base) : null;
+    const shim = nestedDir && !viaClaude ? ompShim(nestedDir, base) : null;
     const env = sessionEnv(base, { shim, stubDir, unsetEnv, overrides: envOverrides });
-    const child = spawnIsolated("omp", callArgs, {
+    const child = spawnIsolated(viaClaude ? "claude" : "omp", callArgs, {
       cwd,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: [viaClaude ? "pipe" : "ignore", "pipe", "pipe"],
       env,
       detached: true,
       isolated: env,
     });
+    // The prompt goes on stdin: `--allowedTools` takes every argument after it.
+    if (viaClaude) child.stdin.end(prompt);
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => (stdout += d));

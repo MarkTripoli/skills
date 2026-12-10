@@ -21,42 +21,74 @@ const isCode = (b) => /^(js|javascript|mjs|ts|typescript)$/.test(b.lang);
 const isOutput = (b) => /^(text|console|output|txt|)$/.test(b.lang) && !/^\s*(import|const|let|await|npm|node|\$) /m.test(b.body);
 const norm = (s) => s.replace(/\b\d+(\.\d+)?\s?ms\b/g, "N ms").replace(/[ \t]+$/gm, "").trim();
 
-// Runs every sample that a page pairs with output. A block named by "Save this as `f`" or "Replace `f`" becomes that file; a
-// "Run `node f args`" before an output block runs it; an output block with no run instruction runs the code block just before it.
-// Blocks that elide code (`// ...`) cannot run, so their outputs count as unverified. `pkgDir` is installed as `pkgName`.
+// Runs every sample that a page pairs with output. A block named by "Save this as `f`" or "Replace `f`" becomes that file. The
+// command for an output block is, in order: a shell block right before it (setup lines such as `npm` or `cd` skipped), a
+// "Run `node f args`" in the prose before it, or else the code block just before it run on its own. Blocks that elide code
+// (`// ...`) cannot run, so their outputs count as unverified. `pkgDir` is installed as `pkgName`.
+const SHELL = /^(sh|bash|shell|zsh|console)$/;
+const SETUP = /^(npm|pnpm|yarn|npx|mkdir|cd|cp|touch|export|node --version)\b/;
 export function runSamples(pages, { pkgDir, pkgName }) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "docs-samples-"));
   fs.mkdirSync(path.join(work, "node_modules"));
   fs.symlinkSync(pkgDir, path.join(work, "node_modules", pkgName));
   fs.writeFileSync(path.join(work, "package.json"), '{ "type": "module" }\n');
+  const env = { ...process.env, PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` };
   const results = [];
   try {
     for (const [page, text] of Object.entries(pages)) {
       const files = {};
+      const setAt = {};
+      let current = null; // the file the page is building, for "replace the whole file" and "run it"
       let lastCode = null;
+      let prev = null;
+      let edited = null;
       for (const b of blocks(text)) {
+        const before = prev;
+        prev = b;
+        // A prose edit ("Change `a` to `b` in `report.mjs`") is applied the way a reader would apply it.
+        for (const [, from, to, inFile] of b.before.matchAll(/change `([^`]+)` to `([^`]+)`(?:[^.\n]{0,20}`([\w./-]+\.m?js)`)?/gi)) {
+          const target = inFile && files[inFile] ? inFile : Object.keys(files).reverse().find((f) => files[f].includes(from));
+          if (target && files[target].includes(from)) { files[target] = files[target].replace(from, to); edited = target; }
+        }
         if (isCode(b)) {
-          const named = b.before.match(/(?:save|create|replace|add)[^`\n]{0,40}`([\w./-]+\.m?js)`|`([\w./-]+\.m?js)`[^\n]{0,30}(?:with the file below|with this)/i);
+          const named = b.before.match(/(?:save|create|replace|add|update|write|put)[^`\n]{0,40}`([\w./-]+\.m?js)`|`([\w./-]+\.m?js)`[^\n]{0,30}(?:with the file below|with this)/i);
+          const whole = !named && current && /^import /m.test(b.body) && /(whole|entire|full) file|this version|the file below/i.test(b.before);
+          const file = named ? (named[1] ?? named[2]) : whole ? current : null;
           lastCode = b;
-          if (named) files[named[1] ?? named[2]] = b.body;
-          b.file = named ? (named[1] ?? named[2]) : null;
+          if (file) { files[file] = b.body; setAt[file] = b.index; current = file; edited = null; }
           continue;
         }
+        if (/^#{1,6} /m.test(b.before)) lastCode = null; // a new section: code above a heading does not produce this block
         if (!isOutput(b) || !lastCode) continue;
-        const run = [...b.before.matchAll(/`node ([\w./-]+\.m?js)((?: [^`]+)?)`/g)].pop();
-        const file = run ? run[1] : `sample-${results.length}.mjs`;
-        const body = run ? files[run[1]] : lastCode.body;
-        if (!run && !/^import /m.test(lastCode.body)) continue; // a fragment, not a program
         const where = `${page}: output block at offset ${b.index}`;
-        if (!body || /^\s*\/\/ \.\.\./m.test(body)) { results.push({ where, status: "unverified" }); continue; }
-        fs.writeFileSync(path.join(work, file), body);
-        const args = run ? run[2].trim().split(/\s+/).filter(Boolean) : [];
+        const shell = before && SHELL.test(before.lang) && !b.before.trim()
+          ? before.body.split("\n").map((l) => l.replace(/^\$ /, "").trim()).filter((l) => l && !l.startsWith("#") && !SETUP.test(l))
+          : null;
+        const run = [...b.before.matchAll(/`node ([\w./-]+\.m?js)((?: [^`]+)?)`/g)].pop();
+        // A full program with no file name, run as a named file, is that file's new version.
+        if (run && before === lastCode && lastCode.index > (setAt[run[1]] ?? -1) && /^import /m.test(lastCode.body)) files[run[1]] = lastCode.body;
+        // A partial change ("add this line", "change the threshold") is applied by hand; the replay cannot check its output.
+        if (run && before === lastCode && lastCode.index > (setAt[run[1]] ?? -1) && !/^import /m.test(lastCode.body)) { results.push({ where, status: "unverified" }); continue; }
+        let command;
+        if (shell?.length) command = shell.join("\n");
+        else if (shell) continue; // a setup-only block, not a sample
+        else if (run) command = `node ${run[1]}${run[2]}`;
+        else if (edited && /\brun it\b|then run/i.test(b.before)) command = `node ${edited}`;
+        else if (/`(?!node )[a-z][\w-]* [^`]*`|`echo [^`]+`/.test(b.before.split("\n").slice(-3).join("\n")) && !/^import /m.test((before === lastCode ? lastCode : {}).body ?? "")) { results.push({ where, status: "unverified" }); continue; }
+        else if (/^import /m.test(lastCode.body)) {
+          const file = `sample-${results.length}.mjs`;
+          if (/^\s*\/\/ \.\.\./m.test(lastCode.body)) { results.push({ where, status: "unverified" }); continue; }
+          fs.writeFileSync(path.join(work, file), lastCode.body);
+          command = `node ${file}`;
+        } else continue; // a fragment, not a program
+        const needs = [...command.matchAll(/\bnode ([\w./-]+\.m?js)/g)].map((m) => m[1]);
+        if (needs.some((f) => f.startsWith("sample-") ? false : !files[f] || /^\s*\/\/ \.\.\./m.test(files[f]))) { results.push({ where, status: "unverified" }); continue; }
+        for (const [f, body] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(work, f)), { recursive: true }); fs.writeFileSync(path.join(work, f), body); }
         // A reader's terminal shows stdout and stderr interleaved, so the replay does too.
-        const q = (x) => `'${x.replace(/'/g, "'\\''")}'`;
-        const r = spawnSync("sh", ["-c", `${q(process.execPath)} ${[file, ...args].map(q).join(" ")} 2>&1`], { cwd: work, encoding: "utf8", timeout: 30_000 });
+        const r = spawnSync("sh", ["-c", `{\n${command}\n} 2>&1`], { cwd: work, env, encoding: "utf8", timeout: 30_000 });
         const got = norm(r.stdout);
         const want = norm(b.body);
-        results.push({ where, status: got === want ? "match" : "mismatch", want, got: got.slice(0, 400) });
+        results.push({ where, command, status: got === want ? "match" : "mismatch", want, got: got.slice(0, 400) });
       }
     }
   } finally {
@@ -75,7 +107,7 @@ export function lintSamples(pages) {
       if (b.lang === "") problems.push(`${page}: a code fence has no language (use text for output)`);
       if (/^(sh|bash|shell|console)$/.test(b.lang) && /^\$ /m.test(b.body)) problems.push(`${page}: shell block starts lines with "$ ", which breaks copy-paste`);
       if (!isCode(b)) continue;
-      if (!b.body.split("\n").some((l) => l.trim() && !/^import /.test(l))) continue; // an import line shown on its own
+      if (!b.body.replace(/^import[\s\S]*?from\s*["'][^"']+["'];?/gm, "").trim()) continue; // imports shown on their own
       if (/\b(foo|bar|baz|qux|myJob|job\d|test\d*)\b/.test(b.body.replace(/(["'`]).*?\1/g, ""))) problems.push(`${page}: placeholder identifier (foo, bar, job1) in a sample`);
       if (/\badd\(\s*["'](job\d*|test|foo|example|my-job)["']/.test(b.body)) problems.push(`${page}: job name says nothing about the work ("job1", "test")`);
       if (/console\.log\([^)]*\b(instanceof|typeof)\b/.test(b.body)) problems.push(`${page}: prints an instanceof or typeof check, which teaches nothing`);

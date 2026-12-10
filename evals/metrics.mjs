@@ -60,8 +60,37 @@ function contentText(content) {
   return content.filter(part => typeof part === "string" || part?.type === "text").map(part => typeof part === "string" ? part : part.text ?? "").join("");
 }
 
+// Claude Code's `--output-format stream-json`: the closing `result` event holds the reply, usage, cost and per-model usage.
+export function parseClaudeJson(stdout) {
+  const events = [];
+  for (const line of String(stdout).split("\n")) {
+    try {
+      const value = JSON.parse(line);
+      if (value && typeof value === "object") events.push(value);
+    } catch { /* non-JSON diagnostics are not metrics */ }
+  }
+  const result = events.findLast((event) => event.type === "result");
+  const u = result?.usage ?? {};
+  const usage = { input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens };
+  const total = numberOrNull(result?.total_cost_usd);
+  return {
+    events,
+    answer: typeof result?.result === "string" ? result.result : null,
+    usage: USAGE_KEYS.every((key) => numberOrNull(usage[key]) !== null) ? usage : {},
+    cost: total === null ? {} : { total },
+    turns: result ? 1 : 0,
+    usageEvents: result ? 1 : 0,
+    costEvents: total === null ? 0 : 1,
+    completed: result?.subtype === "success",
+    models: Object.keys(result?.modelUsage ?? {}).map((m) => `anthropic/${m}`),
+  };
+}
+
+export const isClaudeOutput = (stdout) => /^\{"type":"(system|result)"[^\n]*"session_id"/m.test(String(stdout));
+
 export function metricsForOutput(stdout, wallMs) {
-  const parsed = parseOmpJson(stdout);
+  const claude = isClaudeOutput(stdout);
+  const parsed = claude ? parseClaudeJson(stdout) : parseOmpJson(stdout);
   const usageKnown = parsed.completed && parsed.turns > 0 && parsed.usageEvents === parsed.turns &&
     USAGE_KEYS.every(key => parsed.usage[key] !== undefined);
   const costKnown = parsed.completed && parsed.turns > 0 && parsed.costEvents === parsed.turns && parsed.cost.total !== undefined;
@@ -70,7 +99,7 @@ export function metricsForOutput(stdout, wallMs) {
     tokens: usageKnown ? Object.fromEntries(USAGE_KEYS.map((key) => [key, parsed.usage[key] ?? null])) : null,
     cost: costKnown ? { total: parsed.cost.total, input: parsed.cost.input ?? null, output: parsed.cost.output ?? null, cacheRead: parsed.cost.cacheRead ?? null, cacheWrite: parsed.cost.cacheWrite ?? null } : null,
     cost_basis: costKnown ? "model_rate_estimate_usd" : null,
-    cost_source: costKnown ? "omp.turn_end.message.usage.cost (local model rate table)" : null,
+    cost_source: costKnown ? (claude ? "claude-code result.total_cost_usd" : "omp.turn_end.message.usage.cost (local model rate table)") : null,
     coverage: { complete: usageKnown && costKnown && parsed.models.length === 1 && !parsed.models[0].startsWith("unknown/"), turns: parsed.turns,
       usage_events: parsed.usageEvents, cost_events: parsed.costEvents, models: parsed.models },
     answer: parsed.answer,
