@@ -43,18 +43,22 @@ function check(ctx) {
   for (const [f, text] of Object.entries(all))
     for (const [, target] of text.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g))
       if (!target.startsWith("http") && !fs.existsSync(path.resolve(dir, path.dirname(f), target))) broken.push(`${f} -> ${target}`);
-  const linksTo = (text, f) => new RegExp(`\\]\\((?:\\./)?${path.basename(f).replace(".", "\\.")}`).test(text);
-  const hub = files.find((f) => files.every((g) => g === f || linksTo(all[f], g)));
+  // Link targets resolved from each page's own folder, so `concepts/retries.md` counts from index.md.
+  const targets = (f) => new Set([...all[f].matchAll(/\]\((?:\.\/)?([^)#\s]+\.md)/g)].map((m) => path.normalize(path.join(path.dirname(f), m[1]))));
+  const hub = files.find((f) => files.every((g) => g === f || targets(f).has(path.normalize(g))));
 
   const quick = files.find((f) => /quick|getting|start/i.test(f));
-  const concept = files.find((f) => f !== quick && /retr|idempot|concept|how/i.test(f) && /idempot/i.test(all[f]));
+  // Concept pages: one page for retries and idempotency, or one page each. Graded together.
+  const ref = files.find((f) => /reference|api/i.test(f));
+  const concepts = files.filter((f) => f !== quick && f !== ref && f !== hub && !/tutorial/i.test(f) && /retr|idempot|concept|how/i.test(f));
+  const concept = concepts.length && /idempot/i.test(concepts.map((f) => all[f]).join("\n")) ? concepts.join(", ") : null;
   const q = quick ? all[quick] : "";
-  const c = concept ? all[concept] : "";
+  const c = concepts.map((f) => all[f]).join("\n\n");
   const firstCode = q.indexOf("```");
 
   const thin = files.filter((f) => all[f].trim().split("\n").length < 8);
-  const ref = files.find((f) => /reference|api/i.test(f));
-  const diagrams = diagramProblems(c, { allowedNumbers: JOBLINE_NUMBERS });
+  const perPage = concepts.map((f) => diagramProblems(all[f], { allowedNumbers: JOBLINE_NUMBERS }));
+  const diagrams = { count: perPage.reduce((n, d) => n + d.count, 0), problems: perPage.flatMap((d) => d.problems) };
   const shots = path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered");
   return failures(
     sampleProblems("developer-docs-onboarding", all, 4),
@@ -69,7 +73,7 @@ function check(ctx) {
     expect.present("developer-docs-onboarding: an entry page links every other page", hub),
     expect.matches("developer-docs-onboarding: entry page orders the reading path", hub ? all[hub] : "", /quick[\s\S]*(concept|retr|idempot|how)/i),
     expect.matches("developer-docs-onboarding: retries shown running with output", Object.values(all).join("\n"), /```(js|javascript)\n(?:(?!```)[\s\S])*throw(?:(?!```)[\s\S])*```[\s\S]{0,800}?```(text|console)?\n(?:(?!```)[\s\S])*attempt[^\n]*\n(?:(?!```)[\s\S])*attempt/i),
-    expect.excludes("developer-docs-onboarding: quickstart has the reader work inside the library checkout", q, /checkout root|root of (the |your )?(jobline )?checkout|inside the (jobline )?checkout|already provides the/i),
+    expect.excludes("developer-docs-onboarding: quickstart has the reader work inside the library checkout", q, /checkout root|root of (the |your )?(jobline )?checkout|\b(save|create|write|run|work)\b[^.\n]{0,40}\binside the (jobline )?checkout|already provides the/i),
     ref ? expect.matches("developer-docs-onboarding: reference examples show their output", all[ref], /```(js|javascript)\n(?:(?!```)[\s\S])*```\s*\n(?:[^\n`]*\n){0,3}```(text|console)?\n/) : null,
     expect.matches("developer-docs-onboarding: concept page links API names to reference anchors", c, /\]\((\.\/)?[\w-]*(reference|api)[\w-]*\.md#/),
     expect.matches("developer-docs-onboarding: side-effect warning in a callout", c, /^> \[!(WARNING|IMPORTANT|CAUTION|NOTE)\]/m),
