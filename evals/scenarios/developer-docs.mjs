@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
+import { lintSamples } from "../docs-checks.mjs";
 
 // The SDK source fixes every fact a reference page needs: names, the required apiKey,
 // both defaults, the 100 cap and the error class. The page must carry them, invent nothing, give
@@ -13,6 +14,7 @@ function check({ live, repo, answer = "" }) {
   if (!fs.existsSync(file)) return ["developer-docs: docs/sdk-reference.md is missing"];
   const text = fs.readFileSync(file, "utf8");
   return failures(
+    lintSamples({ "sdk-reference.md": text }).map((p) => `developer-docs: sample quality: ${p}`),
     expect.matches("developer-docs: constructor documented", text, /WidgetsClient/),
     expect.matches("developer-docs: listWidgets documented", text, /listWidgets/),
     expect.matches("developer-docs: getWidget documented", text, /getWidget/),

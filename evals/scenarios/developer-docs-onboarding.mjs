@@ -1,6 +1,28 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
+import { coldReader, diagramProblems, lintSamples, renderPages, runSamples } from "../docs-checks.mjs";
+
+const fixture = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../fixtures/developer-docs-jobline");
+// Numbers the source states: retries 3 (4 attempts), backoff 100 doubling to the 2000 cap.
+export const JOBLINE_NUMBERS = [0, 1, 2, 3, 4, 100, 200, 400, 800, 1600, 2000];
+// Tasks a newcomer arrives with, each answered by the source.
+export const READER_TASKS = [
+  { ask: "Make a queue give up on a job after two attempts in total. Which option, and what value?", expect: /retries\b[^\n]{0,30}\b1\b|\b1\b[^\n]{0,30}retries/i },
+  { ask: "With default settings, how long does the queue wait before a failing job's third attempt?", expect: /\b200\s?(ms|milliseconds)/i },
+  { ask: "What does add() return when its idempotency key was already used on that queue?", expect: /false/ },
+  { ask: "Does run() throw when a job keeps failing? If not, where does the failure show up?", expect: /failed/ },
+];
+
+// Samples replayed in a new project: at least `min` outputs reproduce and none differ.
+export function sampleProblems(label, pages, min) {
+  const runs = runSamples(pages, { pkgDir: fixture, pkgName: "jobline" });
+  const matched = runs.filter((r) => r.status === "match").length;
+  return [
+    ...runs.filter((r) => r.status === "mismatch").map((r) => `${label}: sample output differs from the page (${r.where}): page shows ${JSON.stringify(r.want.slice(0, 120))}, run printed ${JSON.stringify(r.got.slice(0, 120))}`),
+    matched >= min ? null : `${label}: only ${matched} sample output(s) reproduced by a replay; expected at least ${min}`,
+  ];
+}
 
 // A broad "write the docs" request for a small queue library. Good output is a set of linked pages,
 // not one long file: an entry page that routes the newcomer, a quickstart that gets them to a first
@@ -8,7 +30,8 @@ import { expect, failures } from "../lib.mjs";
 const pages = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".md")) : []);
 const headings = (text) => (text.match(/^#{2,3} /gm) || []).length;
 
-function check({ live, repo }) {
+function check(ctx) {
+  const { live, repo } = ctx;
   if (!live) return [];
   const dir = path.join(repo, "docs");
   const files = pages(dir);
@@ -31,7 +54,15 @@ function check({ live, repo }) {
 
   const thin = files.filter((f) => all[f].trim().split("\n").length < 8);
   const ref = files.find((f) => /reference|api/i.test(f));
+  const diagrams = diagramProblems(c, { allowedNumbers: JOBLINE_NUMBERS });
+  const shots = path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered");
   return failures(
+    sampleProblems("developer-docs-onboarding", all, 4),
+    lintSamples(all).map((p) => `developer-docs-onboarding: sample quality: ${p}`),
+    expect.present("developer-docs-onboarding: concept page draws the retry flow as a diagram", diagrams.count >= 1),
+    diagrams.problems.map((p) => `developer-docs-onboarding: concept diagram: ${p}`),
+    renderPages(all, { shotsDir: shots }).map((p) => `developer-docs-onboarding: rendered: ${p}`),
+    hub ? coldReader(all, { entry: hub, tasks: READER_TASKS }).map((p) => `developer-docs-onboarding: ${p}`) : [],
     thin.length ? `developer-docs-onboarding: empty or stub pages: ${thin.join(", ")}` : null,
     expect.present("developer-docs-onboarding: the set includes a reference page", ref),
     ref ? expect.matches("developer-docs-onboarding: reference covers backoffDelay and JobFailedError", all[ref], /backoffDelay[\s\S]*JobFailedError|JobFailedError[\s\S]*backoffDelay/) : null,

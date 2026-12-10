@@ -75,8 +75,8 @@ Write for the reader's environment, not yours. Install the way the README or pac
 
 Then, for every type:
 
-- Code samples are complete: imports, setup, and the call, in a fenced block with the language named. A reader pastes it and it runs. Use placeholder credentials that read as fake (`YOUR_API_KEY`), never a real-looking key.
-- Show output next to the code that produces it, when the type calls for it.
+- Code samples follow [references/code-samples.md](references/code-samples.md): a whole program that runs as pasted, paired with its real output, one idea per sample, the reader's names and the package's idioms, the failure path checked, and nothing that breaks a copy button.
+- Draw what the reader would otherwise hold in their head: a flow, a lifecycle, a sequence between parties, or more than two parts. [references/visuals.md](references/visuals.md) says which diagram or table fits and how to lay out a page a reader can scan.
 - Use the repository's names exactly, including casing. One name per thing on every page.
 - Link instead of repeating: a tutorial links to the reference for each call; a reference links to the concept page for the why. Link to doc pages, not source line ranges; a source link you keep must resolve from the page's own location.
 - Import from the package name or the path a user has, never from a path that exists only in the repository layout you read.
@@ -84,11 +84,13 @@ Then, for every type:
 
 ## 4. Verify the samples and the facts
 
-1. Run every code sample and command you can, in a scratch copy or a temporary directory, never against production or with the user's real credentials. Paste the real output where the page shows output.
+1. Replay every page as a reader would, in a new temporary project that installs the package the way the page says, never against production or with the user's real credentials: save each named file, run each command, and compare the output with the page's output block. Paste the real output wherever they differ.
 2. A sample you cannot run (it needs a service, a paid account, or secrets) gets one line under it: `Not run: <reason>`. Tell the user which samples are untested.
-3. Reread the page against the ledger: every name, default, limit and code. Fix each mismatch.
+3. Reread the page against the ledger: every name, default, limit, code, and every label and number in a diagram. Fix each mismatch.
 4. Grade each page against [references/quality-bar.md](references/quality-bar.md), the checks that set Stripe, Slack, shadcn/ui and react.dev apart from merely correct docs. Fix each failed check that applies.
-5. For a tutorial or quickstart longer than a screen, hand the page and nothing else to a fresh subagent playing the stated reader. Have it follow the page in a temporary directory and report the first step where it got stuck or the result differed. Fix that step and repeat once.
+5. Look at the rendered page, not only the Markdown. Use the docs site's preview when the repository has one; otherwise render the Markdown with Mermaid in a browser tool when one is available. Check that every diagram renders, nothing scrolls sideways, and no run of paragraphs passes about 200 words. When no renderer is available, say so in the reply.
+6. For a tutorial or quickstart longer than a screen, hand the page and nothing else to a fresh subagent playing the stated reader. Have it follow the page in a temporary directory and report the first step where it got stuck or the result differed. Fix that step and repeat once.
+7. For a set of pages, hand only the docs to a fresh subagent with three or four tasks a newcomer arrives with ("make a job retry fewer times"). It starts at the entry page, follows links, and reports each answer with the page and heading it came from. Fix each task that took more than three pages or landed on no heading.
 
 ## 5. Score and deliver
 

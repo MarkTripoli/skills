@@ -1,17 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
+import { lintSamples, renderPages } from "../docs-checks.mjs";
+import { sampleProblems } from "./developer-docs-onboarding.mjs";
 
 // A tutorial is a story: say what the reader builds, move in small runnable steps that each show
 // what the reader should see, and close with what they now know and where to go next.
-function check({ live, repo }) {
+function check(ctx) {
+  const { live, repo } = ctx;
   if (!live) return [];
   const file = path.join(repo, "docs", "tutorial-nightly-report.md");
   if (!fs.existsSync(file)) return ["developer-docs-tutorial: docs/tutorial-nightly-report.md is missing"];
   const text = fs.readFileSync(file, "utf8");
   const opening = text.split("\n").slice(0, 20).join("\n");
   const h2 = text.match(/^## .*/gm) || [];
+  const pages = { "tutorial-nightly-report.md": text };
   return failures(
+    sampleProblems("developer-docs-tutorial", pages, 3),
+    lintSamples(pages).map((p) => `developer-docs-tutorial: sample quality: ${p}`),
+    renderPages(pages, { shotsDir: path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered") }).map((p) => `developer-docs-tutorial: rendered: ${p}`),
     expect.matches("developer-docs-tutorial: opens with what the reader builds", opening, /\bbuild/i),
     expect.present("developer-docs-tutorial: at least 4 step sections", h2.length >= 5),
     expect.present("developer-docs-tutorial: at least 4 code blocks", (text.match(/```/g) || []).length >= 8),
@@ -20,7 +27,7 @@ function check({ live, repo }) {
     expect.matches("developer-docs-tutorial: recap section", text, /^## .*(what you (built|learned)|recap|summary)/im),
     expect.matches("developer-docs-tutorial: next section", text, /^## .*next/im),
     expect.excludes("developer-docs-tutorial: opening promises a cross-process fix the library lacks", opening, /next (night|day|morning)|tomorrow/i),
-    expect.matches("developer-docs-tutorial: opening states the in-process limit", opening, /(same|one|single) (process|queue|run)|in-process|in memory|restart/i),
+    expect.matches("developer-docs-tutorial: opening states the in-process limit", opening, /(same|one|single) `?(process|queue|run|worker)\b|in-process|in memory|restart|starting the script again/i),
     expect.matches("developer-docs-tutorial: the failure branch is fired with its output", text, /failed after \d+ attempts?/),
     expect.matches("developer-docs-tutorial: duplicate key returns false", text, /false/),
     expect.excludes("developer-docs-tutorial: verification scaffolding leaked onto the page", text, /mktemp|<<\s*'?\w+|--input-type|npm link/),
