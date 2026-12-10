@@ -1,5 +1,11 @@
 # @marktripoli/skills
 
+## 6.1.1
+
+### Patch Changes
+
+- [#170](https://github.com/MarkTripoli/skills/pull/170) [`2fc995d`](https://github.com/MarkTripoli/skills/commit/2fc995d6218a72d9a601d438074a34fa392997c8) Thanks [@Triippz](https://github.com/Triippz)! - Evals: `--model claude-code/<model>` runs a phase in Claude Code on the operator's sign-in, so Anthropic models run through Claude Code while OpenAI and opencode-go models run through omp. The developer-docs checks now replay commands given in shell blocks, prose edits and whole-file replacements; grade split concept pages together; resolve entry-page links by path; and no longer flag correct wording (an `Errors:` line, "just failed", a warning about the checkout, or a `TODO(docs)` install gap).
+
 ## 6.1.0
 
 ### Minor Changes
