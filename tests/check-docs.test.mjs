@@ -146,7 +146,7 @@ test("lint findings carry the page line: tautologies, fences without a language,
   const found = lintFindings({ "reference.md": page });
   assert.deepEqual(rules(found), ["reference.md:3:tautology", "reference.md:9:fence-language"]);
   assert.match(found[0].message, /prints `error instanceof JobFailedError`, which is always true here; show the error being caught and branch on `instanceof` instead/);
-  const handled = `${fence}js\nimport { JobFailedError } from "jobline";\ntry { await work(); } catch (err) { if (err instanceof JobFailedError) console.log(err.job); }\n${fence}\n`;
+  const handled = `${fence}js\nimport { JobFailedError } from "jobline";\ntry {\n  await work();\n} catch (err) {\n  if (err instanceof JobFailedError) console.log(err.job);\n}\n${fence}\n`;
   assert.deepEqual(lintFindings({ "a.md": handled }), [], "branching on instanceof is handling, not a tautology");
   const two = `${fence}js\nimport { Queue } from "jobline";\nconst queue = new Queue();\nconst fast = new Queue({ baseDelayMs: 1 });\nqueue.add("a-b", () => {}); fast.add("c-d", () => {});\n${fence}\n`;
   assert.deepEqual(lintFindings({ "a.md": two }), [], "a second instance on one page is a different object");
@@ -209,4 +209,13 @@ test("replay that cannot start is one samples error", () => {
   assert.deepEqual(r.errors.map((f) => f.rule), ["samples"]);
   assert.match(r.errors[0].message, /^replay could not start: /);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("lint: a code or shell line over 80 characters is an error; output and diagrams are exempt", () => {
+  const long = "x".repeat(81);
+  const page = `# R\n\n${fence}js\nimport { Queue } from "jobline";\nconst note = "${long}";\n${fence}\n\n${fence}text\n${long}\n${fence}\n\n${fence}mermaid\nflowchart LR\n  A[${long}] --> B\n${fence}\n\nNotice.\n\n${fence}sh\nnpm install ${long}\n${fence}\n`;
+  const found = lintFindings({ "reference.md": page }).filter((f) => f.rule === "line-length");
+  assert.deepEqual(rules(found), ["reference.md:5:line-length", "reference.md:20:line-length"]);
+  assert.match(found[0].message, /over 80 characters \(97\); wrap it/);
+  assert.deepEqual(lintFindings({ "a.md": `${fence}js\nconsole.log("${"y".repeat(64)}");\n${fence}\n` }).filter((f) => f.rule === "line-length"), [], "80 characters is fine");
 });

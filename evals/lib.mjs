@@ -216,6 +216,16 @@ export function ompArgs({ prompt, sessionDir = null, maxMinutes, model = null })
   return ["-p", "--auto-approve", "--no-skills", "--mode", "json", ...(sessionDir ? ["--session-dir", sessionDir] : ["--no-session"]), `--max-time=${maxMinutes}m`, ...(model !== null ? ["--model", model] : []), prompt];
 }
 
+// `--model claude-code/<model>` runs a phase in Claude Code on the operator's own sign-in instead of omp. User settings,
+// hooks, plugins, MCP servers and skills stay out, as `--no-skills` keeps them out of omp; the session may only read and
+// write files and run the listed commands. Its working directory is the throwaway repository; `addDirs` (the run's `.dist`,
+// which holds the installed skills and their scripts) are the only other directories it may read. `--add-dir` and
+// `--allowedTools` each take every argument after them, so the prompt goes on stdin.
+export const CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*),Bash(mv:*),Bash(cd:*),Bash(git:*),Bash(head:*),Bash(tail:*),Bash(diff:*),Bash(echo:*)";
+export function claudeArgs(claudeModel, { addDirs = [], tools = CLAUDE_TOOLS } = {}) {
+  return ["-p", "--model", claudeModel, "--setting-sources", "project,local", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--output-format", "stream-json", "--verbose", ...(addDirs.length ? ["--add-dir", ...addDirs] : []), "--allowedTools", tools];
+}
+
 // A scenario or phase may set `stubs: { <command>: "<sh body>" }`. Each becomes an executable first on PATH that appends
 // "<command> <args>" (one line per call, newlines inside an argument folded to spaces) to `stub-calls.log` in the phase's
 // result directory. The body can append diagnostic state through the quoted shell variable `stub_log` and exit with any code.

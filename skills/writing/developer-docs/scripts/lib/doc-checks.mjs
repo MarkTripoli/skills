@@ -151,7 +151,7 @@ export function runSamples(pages, { pkgDir, pkgName }) {
   return results;
 }
 
-// Static quality problems in code samples: names a reader would not use, unused imports, CommonJS in an ESM package, a
+// Static quality problems in code samples: code or shell lines over 80 characters, names a reader would not use, unused imports, CommonJS in an ESM package, a
 // printed tautology, a shell prompt that breaks copy-paste, a fence with no language, and pages that name instances of one
 // class differently (built-ins and errors excluded: `err` and `error` are both fine).
 const BUILTIN = /^(Error|\w+Error|Map|Set|WeakMap|WeakSet|Date|URL|URLSearchParams|Promise|Array|Object|AbortController|RegExp|Headers|Request|Response|TextEncoder|TextDecoder|Buffer)$/;
@@ -166,6 +166,11 @@ export function lintFindings(pages) {
       const add = (rule, message) => out.push({ page, line, rule, message });
       if (b.lang === "") add("fence-language", "a code fence has no language (use text for output)");
       if (/^(sh|bash|shell|console)$/.test(b.lang) && /^\$ /m.test(b.body)) add("shell-prompt", 'shell block starts lines with "$ ", which breaks copy-paste');
+      // Code and shell lines wrap at 80 characters; output shows what the program printed, and diagrams are not read as text.
+      if (!/^(text|console|output|txt|plain|plaintext|log|mermaid|)$/.test(b.lang)) {
+        const long = b.body.split("\n").map((l, i) => [l.length, i]).filter(([n]) => n > 80);
+        if (long.length) out.push({ page, line: line + 1 + long[0][1], rule: "line-length", message: `${long.length === 1 ? "a line" : `${long.length} lines`} in this ${b.lang} block ${long.length === 1 ? "is" : "are"} over 80 characters (${long[0][0]}); wrap it; a docs column scrolls sideways past ~80 characters` });
+      }
       if (!isCode(b)) continue;
       if (!b.body.replace(/^import[\s\S]*?from\s*["'][^"']+["'];?/gm, "").trim()) continue; // imports shown on their own
       if (/\b(foo|bar|baz|qux|myJob|job\d|test\d+)\b/.test(b.body.replace(/(["'`]).*?\1/g, ""))) add("placeholder-name", "placeholder identifier (foo, bar, job1) in a sample");

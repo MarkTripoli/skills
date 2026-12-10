@@ -1,6 +1,6 @@
 # Code samples
 
-A reader copies the sample before reading the prose around it. Each rule below is one a sample fails in practice. In step 4, `scripts/check-docs.mjs` runs every sample and flags the rules it can test: output that differs, placeholder names, unused imports, printed tautologies, CommonJS, prompts and bare fences.
+A reader copies the sample before reading the prose around it. Each rule below is one a sample fails in practice. In step 4, `scripts/check-docs.mjs` runs every sample and flags the rules it can test: output that differs, placeholder names, unused imports, printed tautologies, CommonJS, prompts, bare fences and lines over 80 characters.
 
 Contents:
 
