@@ -1,0 +1,10 @@
+{
+  "name": "jobline",
+  "version": "0.3.0",
+  "description": "An in-process job queue with retries and idempotency keys.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/" }
+}

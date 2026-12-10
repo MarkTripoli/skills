@@ -143,7 +143,7 @@ Each group has one page that says what its skills produce and which to pick. Ins
 | Group | Skills | Page |
 |---|---|---|
 | Understanding | `teach`, `show-me`, `explain`, `figure-it-out` | [understanding](../workflows/understanding.md) |
-| Writing | `technical-writing`, `deslop`, `pr`, `product-brief`, `rfc-six-pager` | [writing](../workflows/writing.md) |
+| Writing | `technical-writing`, `developer-docs`, `deslop`, `pr`, `product-brief`, `rfc-six-pager` | [writing](../workflows/writing.md) |
 | Quality | `assess-merge-risk`, `blast-radius`, `two-axis-review`, `retrospect` | [quality](../workflows/quality.md) |
 | Engineering | `codebase-design`, `diagnosing-bugs`, `typescript-best-practices`, `wizard` | [engineering](../workflows/engineering.md) |
 | Authoring | `author-skill`, `skill-doctor` | [authoring](../workflows/authoring.md) |

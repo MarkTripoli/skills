@@ -18,6 +18,7 @@ const SKILL_DEPENDENCIES = {
   'record-evidence': ['deliver'],
   'iterate-evidence': ['record-evidence', 'deliver'],
   'rfc-six-pager': ['technical-writing'],
+  'developer-docs': ['technical-writing'],
   'author-skill': ['skill-doctor'],
   'video-iterative-development': ['record-evidence'],
   'video-iterative-orchestration': ['agent-implementation-reviewer', 'extract-figma-visuals', 'feature-conformance', 'land-pr-stack', 'agent-slack-control-plane', 'video-iterative-development'],

@@ -48,7 +48,7 @@ Skills live under `skills/<group>/<name>/` and install flat, so a skill is alway
 |---|---|---|
 | [Delivery](workflows/delivery.md) | Taking one task from request to pull request | `deliver` and its research, design, plan, implement, verify, review and PR phases |
 | [Understanding](workflows/understanding.md) | Breaking a thing down until it is understood | `teach`, `show-me`, `explain`, `figure-it-out` |
-| [Writing](workflows/writing.md) | Documents and prose for a reader | `technical-writing`, `deslop`, `pr`, `product-brief`, `rfc-six-pager` |
+| [Writing](workflows/writing.md) | Documents and prose for a reader | `technical-writing`, `developer-docs`, `deslop`, `pr`, `product-brief`, `rfc-six-pager` |
 | [Quality](workflows/quality.md) | Validating a change and keeping the lessons | `assess-merge-risk`, `blast-radius`, `two-axis-review`, `retrospect` |
 | [Engineering](workflows/engineering.md) | Design, diagnosis and language practice | `codebase-design`, `diagnosing-bugs`, `typescript-best-practices`, `wizard` |
 | [Authoring](workflows/authoring.md) | Writing and checking skills | `author-skill`, `skill-doctor` |

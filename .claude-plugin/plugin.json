@@ -46,6 +46,7 @@
     "./skills/delivery/deliver",
     "./skills/delivery/describe-pr",
     "./skills/writing/deslop",
+    "./skills/writing/developer-docs",
     "./skills/engineering/diagnosing-bugs",
     "./skills/understanding/explain",
     "./skills/delivery/extract-figma-visuals",
