@@ -99,7 +99,7 @@ Reader: someone who wants to understand how or why the system works, away from t
 
 1. What the thing is, in one or two sentences, and what problem it solves.
 2. A concrete scenario before the mechanism.
-3. How it works: the mechanism in a few steps, with a diagram when there is a flow or more than two parts.
+3. How it works: the mechanism in a few steps. When the mechanism is a flow, a lifecycle or has more than two parts, draw it as a Mermaid diagram, and put values that change step by step (delays, attempts) in a table ([visuals.md](visuals.md)).
 4. A short example and its real output, framed by what to notice, so the mechanism is seen once and not only described. Show it as an illustration; the save-and-run instructions belong in a quickstart, how-to or tutorial, which the page links.
 5. Limits and tradeoffs: what was chosen, what it costs, and what it does not do (errors it does not distinguish, ordering and blocking, where state lives and for how long). A reader designs around these.
 6. Links to the how-tos and reference pages that act on it.

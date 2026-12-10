@@ -7,6 +7,7 @@ Contents:
 - [Every page](#every-page)
 - [Learning pages](#learning-pages)
 - [Reference and errors](#reference-and-errors)
+- [Samples, visuals and navigation](#samples-visuals-and-navigation)
 
 ## Every page
 
@@ -31,3 +32,10 @@ Contents:
 13. **A reference entry is complete on its own**: one-line purpose, a complete call example, the example's output or return value, every parameter with type, required and default, every enum value explained, what it returns, and its errors.
 14. **Variants get examples.** After the minimal example, each significant option or variant gets its own example with a one-line purpose.
 15. **Each error gets its exact message or code, its cause, and the fix.** When the outcome is unknown (a timeout after a request was sent), say so and say how to find out.
+
+## Samples, visuals and navigation
+
+16. **Every sample that shows output reproduces it.** Replayed in a new project, each named file and command prints exactly what the page shows. Samples use the reader's names, the package's idioms, and check the failure path the API reports ([code-samples.md](code-samples.md)).
+17. **A flow gets a diagram, and the diagram is true.** A concept page whose mechanism is a flow, a lifecycle or more than two parts has a Mermaid diagram that renders, uses only ledger numbers and real names, and is followed by what to notice ([visuals.md](visuals.md)).
+18. **The rendered page scans.** No diagram fails to render, nothing scrolls sideways, and no run of paragraphs passes about 200 words.
+19. **A newcomer finds answers from the entry page.** Each common task's answer is at most three linked pages from the entry page, under a heading that names it.
