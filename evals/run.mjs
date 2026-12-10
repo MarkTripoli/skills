@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { artifacts, failures, handoff, isolatedEnv, newest, ompArgs, ompShim, placeholders, sessionEnv, spawnIsolated, stubCalls, writeStubs } from "./lib.mjs";
+import { artifacts, claudeArgs, failures, handoff, isolatedEnv, newest, ompArgs, ompShim, placeholders, sessionEnv, spawnIsolated, stubCalls, writeStubs } from "./lib.mjs";
 import { recordSecurityAssessment } from "./security-assessment.mjs";
 import { gradeEvidenceScenario, isEvidenceScenario, snapshotEvidenceSources } from "./iterate-evidence.mjs";
 import { metricsForOutput } from "./metrics.mjs";
@@ -211,18 +211,14 @@ function phasePrompt(skillsDir, phase, taskRel) {
 // A scenario or phase may set `env: { NAME: "value" | null }` (null removes it) and `unsetEnv: /pattern/` (removes every
 // matching name) for its session only, so a check can depend on the session's environment without touching the runner's.
 // A phase setup's `env` (provider fixtures) goes in before isolation, so it cannot restore operator Slack access.
-// `--model claude-code/<model>` runs the phase in Claude Code on the operator's own sign-in instead of omp. User settings,
-// hooks, plugins, MCP servers and skills stay out, as `--no-skills` keeps them out of omp; the session may only read and
-// write files and run the listed commands, all inside the throwaway repository.
-const CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*),Bash(mv:*),Bash(cd:*),Bash(git:*),Bash(head:*),Bash(tail:*),Bash(diff:*),Bash(echo:*)";
-export const claudeArgs = (claudeModel, tools = CLAUDE_TOOLS) => ["-p", "--model", claudeModel, "--setting-sources", "project,local", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--allowedTools", tools];
-
-function runOmp(prompt, cwd, { sessionDir = null, phaseModel = null, nestedDir = null, stubDir = null, envOverrides = {}, unsetEnv = null, env: phaseEnv = {} } = {}) {
+// `--model claude-code/<model>` runs the phase in Claude Code (claudeArgs in lib.mjs); `addDirs` lets it read the run's
+// installed skills outside the throwaway repository.
+function runOmp(prompt, cwd, { addDirs = [], sessionDir = null, phaseModel = null, nestedDir = null, stubDir = null, envOverrides = {}, unsetEnv = null, env: phaseEnv = {} } = {}) {
   return new Promise((resolve) => {
     // Its own process group, so a kill on timeout reaches the child workers omp spawned.
     const chosen = model ?? phaseModel;
     const viaClaude = typeof chosen === "string" && chosen.startsWith("claude-code/");
-    const callArgs = viaClaude ? claudeArgs(chosen.slice("claude-code/".length)) : ompArgs({ prompt, sessionDir, maxMinutes, model: chosen });
+    const callArgs = viaClaude ? claudeArgs(chosen.slice("claude-code/".length), { addDirs }) : ompArgs({ prompt, sessionDir, maxMinutes, model: chosen });
     const base = isolatedEnv({ ...process.env, ...phaseEnv });
     const shim = nestedDir && !viaClaude ? ompShim(nestedDir, base) : null;
     const env = sessionEnv(base, { shim, stubDir, unsetEnv, overrides: envOverrides });
@@ -233,7 +229,7 @@ function runOmp(prompt, cwd, { sessionDir = null, phaseModel = null, nestedDir =
       detached: true,
       isolated: env,
     });
-    // The prompt goes on stdin: `--allowedTools` takes every argument after it.
+    // The prompt goes on stdin: `--add-dir` and `--allowedTools` take every argument after them.
     if (viaClaude) child.stdin.end(prompt);
     let stdout = "";
     let stderr = "";
@@ -390,7 +386,7 @@ async function runScenario(scenario, runDir, dist) {
     const stubDir = writeStubs({ ...scenario.stubs, ...phase.stubs }, path.join(out, "stub-calls.log"));
     let outcome;
     try {
-      outcome = await runOmp(prompt, repo, { sessionDir, phaseModel: phase.model ?? null, nestedDir, stubDir, envOverrides: { ...scenario.env, ...phase.env }, unsetEnv: [scenario.unsetEnv, phase.unsetEnv].filter(Boolean), env: setup?.env });
+      outcome = await runOmp(prompt, repo, { addDirs: [path.resolve(dist)], sessionDir, phaseModel: phase.model ?? null, nestedDir, stubDir, envOverrides: { ...scenario.env, ...phase.env }, unsetEnv: [scenario.unsetEnv, phase.unsetEnv].filter(Boolean), env: setup?.env });
     } finally {
       // Disposable authentication/configuration is never copied with task recordings.
       await setup?.cleanup?.();

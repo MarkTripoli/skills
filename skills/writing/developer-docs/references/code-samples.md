@@ -1,6 +1,6 @@
 # Code samples
 
-A reader copies the sample before reading the prose around it. Each rule below is one a sample fails in practice; step 4 runs and checks every sample against them.
+A reader copies the sample before reading the prose around it. Each rule below is one a sample fails in practice. In step 4, `scripts/check-docs.mjs` runs every sample and flags the rules it can test: output that differs, placeholder names, unused imports, printed tautologies, CommonJS, prompts, bare fences and lines over 80 characters.
 
 Contents:
 
@@ -15,8 +15,8 @@ Contents:
 - A runnable sample is a whole program: imports, setup, the call, and a line that prints what the reader should see. A fragment that cannot run (a signature, one changed line) is labeled as such and never paired with output.
 - Pair every runnable sample with its real output, captured from a run, in a separate `text` block right after the command that produced it.
 - Make the output deterministic, so the reader's run matches the page: fixed example values instead of timestamps, random IDs or measured durations. Shorten delays the example does not teach (`baseDelayMs: 1`), and say that you did.
-- On a quickstart, tutorial or how-to, name the file before the block ("Save this as `report.mjs`:") and the command after it ("Run `node report.mjs`:"). Step 4 replays the page in that order.
-- On a reference or concept page, an example is an illustration: the code block, then its output block, with no save or run steps between them. Step 4 still runs it as a standalone file.
+- On a quickstart, tutorial or how-to, name the file before the block ("Save this as `report.mjs`:") and the command after it ("Run `node report.mjs`:"). The checker replays the page in that order.
+- On a reference or concept page, an example is an illustration: the code block, then its output block, with no save or run steps between them. The checker still runs it as a standalone file, and flags save-and-run steps on a concept page.
 
 ## It shows one idea
 

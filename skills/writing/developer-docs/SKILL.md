@@ -51,7 +51,7 @@ Across a set:
 
 Read the sources before writing a word: schemas (OpenAPI, GraphQL, protobuf, JSON Schema), exported code and its types, tests, changelog, existing docs. Tests show real behavior and real inputs; prefer them for examples.
 
-Keep a ledger of every fact the page will state, each with its source as `path:line`: names, signatures, types, required or optional, defaults, limits, status and error codes, version numbers, environment variables, commands. Keep it in working notes, not on the page.
+Keep a ledger of every fact the page will state, each with its source as `path:line`: names, signatures, types, required or optional, defaults, limits, status and error codes, version numbers, environment variables, commands. Keep it in working notes, not on the page. Also write the public API names from the ledger (exports and the methods a reader calls) to `api-names.txt` in working notes, outside the docs directory: one bare identifier per line (`Queue`, `add`, `run`, `JobFailedError`), with no receiver, no `new` and no parentheses. Step 4 checks each against the reference page.
 
 - No ledger row, no claim. A default, limit, error or behavior you cannot find in the source stays off the page, or appears as a visible gap: `TODO(docs): <what is unknown and where you looked>`.
 - When a comment, docstring, schema or existing doc disagrees with a real implementation, the code wins for behavior; state what the code does and flag the disagreement to the user.
@@ -84,7 +84,7 @@ Then, for every type:
 
 ## 4. Verify the samples and the facts
 
-1. Replay every page as a reader would, in a new temporary project that installs the package the way the page says, never against production or with the user's real credentials: save each named file, run each command, and compare the output with the page's output block. Paste the real output wherever they differ.
+1. Run the checker on the docs directory: `node <skill-dir>/scripts/check-docs.mjs <docs-dir> --entry <entry> --api <api-names.txt> --package <package-dir> --name <package-name>`. It replays every page as a reader would, in a new temporary project with the package installed under its name, and checks links and anchors, reachability from the entry page, API links to reference entries, page-type rules, sample lint and diagrams. Each error is one `page:line: rule: message` line. For a single page, `--entry` is that page. The replay skips an output marked `Not run:`. Fix every error, pasting the real output where a sample differs, and rerun until it exits 0. Keep the remaining warnings for the reply. For a package the checker cannot install, drop `--package` and `--name`, then replay the pages by hand the same way, never against production or with the user's real credentials.
 2. A sample you cannot run (it needs a service, a paid account, or secrets) gets one line under it: `Not run: <reason>`. Tell the user which samples are untested.
 3. Reread the page against the ledger: every name, default, limit, code, and every label and number in a diagram. Fix each mismatch.
 4. Grade each page against [references/quality-bar.md](references/quality-bar.md), the checks that set Stripe, Slack, shadcn/ui and react.dev apart from merely correct docs. Fix each failed check that applies.
@@ -99,7 +99,7 @@ Run the `technical-writing` scorer on each page: `node <technical-writing-dir>/s
 Write each page to the requested path, or beside the existing docs. Then reply with:
 
 - The pages written, each with its path and type.
-- `Not run:` samples, with the reason.
+- `Not run:` samples, with the reason, and the checker warnings that remain.
 - `TODO(docs):` gaps and source conflicts the user must resolve.
 - The prose score for each page.
 

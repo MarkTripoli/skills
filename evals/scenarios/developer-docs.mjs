@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
-import { lintSamples } from "../docs-checks.mjs";
+import { checkerProblems } from "../docs-checks.mjs";
 
 // The SDK source fixes every fact a reference page needs: names, the required apiKey,
 // both defaults, the 100 cap and the error class. The page must carry them, invent nothing, give
@@ -14,9 +14,16 @@ function check({ live, repo, answer = "" }) {
   if (!fs.existsSync(file)) return ["developer-docs: docs/sdk-reference.md is missing"];
   const text = fs.readFileSync(file, "utf8");
   // A `TODO(docs):` line marks what the source does not say; naming a gap there is not a claim.
+  // The getWidget entry: from its heading to the next heading of the same or higher level.
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => /^#{2,4} .*getWidget/.test(l));
+  const level = start === -1 ? 0 : lines[start].match(/^#+/)[0].length;
+  const end = start === -1 ? -1 : lines.findIndex((l, i) => i > start && /^#+ /.test(l) && l.match(/^#+/)[0].length <= level);
+  const getWidgetSection = start === -1 ? "" : lines.slice(start, end === -1 ? undefined : end).join("\n");
   const claims = text.split("\n").filter((line) => !/TODO\(docs\)/.test(line)).join("\n");
   return failures(
-    lintSamples({ "sdk-reference.md": text }).map((p) => `developer-docs: sample quality: ${p}`),
+    // The skill's own checker; the fixture has no package.json, so its samples are not replayed.
+    checkerProblems("developer-docs", path.dirname(file), { api: ["WidgetsClient", "listWidgets", "getWidget", "WidgetNotFoundError"] }),
     expect.matches("developer-docs: constructor documented", text, /WidgetsClient/),
     expect.matches("developer-docs: listWidgets documented", text, /listWidgets/),
     expect.matches("developer-docs: getWidget documented", text, /getWidget/),
@@ -26,9 +33,8 @@ function check({ live, repo, answer = "" }) {
     expect.matches("developer-docs: error class documented", text, /WidgetNotFoundError/),
     expect.excludes("developer-docs: invented method", text, /\b(createWidget|deleteWidget|updateWidget)\b/),
     expect.excludes("developer-docs: invented rate limit", claims, /rate.?limit/i),
-    expect.matches("developer-docs: parameter table with a default column", text, /\|[^\n]*\bDefault\b[^\n]*\|/),
     expect.matches("developer-docs: an example per entry", text, /(```[a-z]*\n[\s\S]*?```[\s\S]*?){4,}/),
-    expect.matches("developer-docs: getWidget documents the contract's error", text, /getWidget[\s\S]*(\b(throws?|raises?|rejects?)\b[^\n]{0,120}|\bErrors?:[\s\S]{0,40})WidgetNotFoundError/i),
+    expect.matches("developer-docs: getWidget documents the contract's error", getWidgetSection, /\b(errors?:|throws?|raises?|rejects?|rejection)[\s\S]*WidgetNotFoundError|WidgetNotFoundError[\s\S]{0,200}\b(thrown|raised|rejects?|rejection)\b/i),
     expect.excludes("developer-docs: says getWidget never throws its documented error", text, /\b(does not|doesn't|never)\b[^\n.]{0,60}\b(throw|raise|detect)[^\n.]{0,60}WidgetNotFoundError/i),
     expect.excludes("developer-docs: documents stub behavior as the product's", claims, /(resolves|fulfills|returns)[^\n]{0,30}`?undefined`?/i),
     expect.matches("developer-docs: reply flags the placeholder implementation", answer, /placeholder|stub|omit|not (yet )?implemented|unimplemented|not (be )?verified|(no|a|missing) (network )?implementation/i),

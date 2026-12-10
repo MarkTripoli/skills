@@ -84,3 +84,12 @@ test("metricsForOutput reads Claude Code stream-json", async () => {
   assert.deepEqual(m.coverage.models, ["anthropic/claude-opus-5-5"]);
   assert.equal(m.coverage.complete, true);
 });
+
+test("claudeArgs lets the session read the run's installed skills and keeps the prompt off the command line", async () => {
+  const { claudeArgs, CLAUDE_TOOLS } = await import("../evals/lib.mjs");
+  const args = claudeArgs("sonnet", { addDirs: ["/runs/stamp/.dist"] });
+  assert.deepEqual(args.slice(-4), ["--add-dir", "/runs/stamp/.dist", "--allowedTools", CLAUDE_TOOLS], "--add-dir before --allowedTools; both variadic, so nothing follows");
+  assert.deepEqual(args.slice(0, 3), ["-p", "--model", "sonnet"]);
+  assert.ok(!claudeArgs("opus").includes("--add-dir"));
+  assert.ok(!args.includes("--dangerously-skip-permissions"));
+});

@@ -5,7 +5,7 @@ Documents and prose for a reader. Source: `skills/writing/`.
 | Skill | Use it to | Produces |
 |---|---|---|
 | [`technical-writing`](../skills/writing/technical-writing/SKILL.md) | Write, edit, review or score technical prose for one reader | Revised text that keeps every fact, hedge and literal string; a score out of 100 on request |
-| [`developer-docs`](../skills/writing/developer-docs/SKILL.md) | Write API and SDK references, quickstarts, tutorials, how-tos and migration guides from the code | Pages whose every fact traces to a source line, with samples run or marked untested |
+| [`developer-docs`](../skills/writing/developer-docs/SKILL.md) | Write API and SDK references, quickstarts, tutorials, how-tos and migration guides from the code | Pages whose every fact traces to a source line, with samples run or marked untested and a clean `check-docs.mjs` run |
 | [`deslop`](../skills/writing/deslop/SKILL.md) | Strip machine-sounding patterns from any text | The same text without stock vocabulary, filler and decorative formatting |
 | [`product-brief`](../skills/writing/product-brief/SKILL.md) | Brief the people and agents who will build a capability | One HTML page: problem, example cast, ordered principles, sketches |
 | [`pr`](../skills/writing/pr/SKILL.md) | Write a pull request body | A visual summary, before-and-after evidence and a merge-danger rating |
