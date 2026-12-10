@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
-import { lintSamples, renderPages } from "../docs-checks.mjs";
-import { sampleProblems } from "./developer-docs-onboarding.mjs";
+import { checkerProblems, renderPages } from "../docs-checks.mjs";
+import { JOBLINE_FIXTURE, sampleProblems } from "./developer-docs-onboarding.mjs";
 
 // A tutorial is a story: say what the reader builds, move in small runnable steps that each show
 // what the reader should see, and close with what they now know and where to go next.
@@ -17,7 +17,8 @@ function check(ctx) {
   const pages = { "tutorial-nightly-report.md": text };
   return failures(
     sampleProblems("developer-docs-tutorial", pages, 3),
-    lintSamples(pages).map((p) => `developer-docs-tutorial: sample quality: ${p}`),
+    // No --entry: a single page, and extra pages a model writes must not fail reachability.
+    checkerProblems("developer-docs-tutorial", path.dirname(file), { pkgDir: JOBLINE_FIXTURE, pkgName: "jobline" }),
     renderPages(pages, { shotsDir: path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered") }).map((p) => `developer-docs-tutorial: rendered: ${p}`),
     expect.matches("developer-docs-tutorial: opens with what the reader builds", opening, /\bbuild/i),
     expect.present("developer-docs-tutorial: at least 4 step sections", h2.length >= 5),

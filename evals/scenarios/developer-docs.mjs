@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
-import { lintSamples } from "../docs-checks.mjs";
+import { checkerProblems } from "../docs-checks.mjs";
 
 // The SDK source fixes every fact a reference page needs: names, the required apiKey,
 // both defaults, the 100 cap and the error class. The page must carry them, invent nothing, give
@@ -16,7 +16,8 @@ function check({ live, repo, answer = "" }) {
   // A `TODO(docs):` line marks what the source does not say; naming a gap there is not a claim.
   const claims = text.split("\n").filter((line) => !/TODO\(docs\)/.test(line)).join("\n");
   return failures(
-    lintSamples({ "sdk-reference.md": text }).map((p) => `developer-docs: sample quality: ${p}`),
+    // The skill's own checker; the fixture has no package.json, so its samples are not replayed.
+    checkerProblems("developer-docs", path.dirname(file), { api: ["WidgetsClient", "listWidgets", "getWidget", "WidgetNotFoundError"] }),
     expect.matches("developer-docs: constructor documented", text, /WidgetsClient/),
     expect.matches("developer-docs: listWidgets documented", text, /listWidgets/),
     expect.matches("developer-docs: getWidget documented", text, /getWidget/),
@@ -26,7 +27,6 @@ function check({ live, repo, answer = "" }) {
     expect.matches("developer-docs: error class documented", text, /WidgetNotFoundError/),
     expect.excludes("developer-docs: invented method", text, /\b(createWidget|deleteWidget|updateWidget)\b/),
     expect.excludes("developer-docs: invented rate limit", claims, /rate.?limit/i),
-    expect.matches("developer-docs: parameter table with a default column", text, /\|[^\n]*\bDefault\b[^\n]*\|/),
     expect.matches("developer-docs: an example per entry", text, /(```[a-z]*\n[\s\S]*?```[\s\S]*?){4,}/),
     expect.matches("developer-docs: getWidget documents the contract's error", text, /getWidget[\s\S]*(\b(throws?|raises?|rejects?)\b[^\n]{0,120}|\bErrors?:[\s\S]{0,40})WidgetNotFoundError/i),
     expect.excludes("developer-docs: says getWidget never throws its documented error", text, /\b(does not|doesn't|never)\b[^\n.]{0,60}\b(throw|raise|detect)[^\n.]{0,60}WidgetNotFoundError/i),

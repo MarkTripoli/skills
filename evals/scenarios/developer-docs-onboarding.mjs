@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, failures } from "../lib.mjs";
-import { coldReader, diagramProblems, lintSamples, renderPages, runSamples } from "../docs-checks.mjs";
+import { checkerProblems, coldReader, diagramProblems, renderPages, runSamples } from "../docs-checks.mjs";
 
-const fixture = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../fixtures/developer-docs-jobline");
+export const JOBLINE_FIXTURE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../fixtures/developer-docs-jobline");
+const fixture = JOBLINE_FIXTURE;
+// The public names a reference page gives an entry, as the skill's api-names.txt would list them.
+export const JOBLINE_API = ["Queue", "add", "run", "JobFailedError", "backoffDelay"];
 // Numbers the source states: retries 3 (4 attempts), backoff 100 doubling to the 2000 cap.
 export const JOBLINE_NUMBERS = [0, 1, 2, 3, 4, 100, 200, 400, 800, 1600, 2000];
 // Tasks a newcomer arrives with, each answered by the source.
@@ -14,14 +17,10 @@ export const READER_TASKS = [
   { ask: "Does run() throw when a job keeps failing? If not, where does the failure show up?", expect: /failed/ },
 ];
 
-// Samples replayed in a new project: at least `min` outputs reproduce and none differ.
+// Samples replayed in a new project: at least `min` outputs reproduce. Mismatches are the checker's (checkerProblems).
 export function sampleProblems(label, pages, min) {
-  const runs = runSamples(pages, { pkgDir: fixture, pkgName: "jobline" });
-  const matched = runs.filter((r) => r.status === "match").length;
-  return [
-    ...runs.filter((r) => r.status === "mismatch").map((r) => `${label}: sample output differs from the page (${r.where}): page shows ${JSON.stringify(r.want.slice(0, 120))}, run printed ${JSON.stringify(r.got.slice(0, 120))}`),
-    matched >= min ? null : `${label}: only ${matched} sample output(s) reproduced by a replay; expected at least ${min}`,
-  ];
+  const matched = runSamples(pages, { pkgDir: fixture, pkgName: "jobline" }).filter((r) => r.status === "match").length;
+  return matched >= min ? [] : [`${label}: only ${matched} sample output(s) reproduced by a replay; expected at least ${min}`];
 }
 
 // A broad "write the docs" request for a small queue library. Good output is a set of linked pages,
@@ -39,10 +38,6 @@ function check(ctx) {
   const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
   const all = Object.fromEntries(files.map((f) => [f, read(f)]));
 
-  const broken = [];
-  for (const [f, text] of Object.entries(all))
-    for (const [, target] of text.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g))
-      if (!target.startsWith("http") && !fs.existsSync(path.resolve(dir, path.dirname(f), target))) broken.push(`${f} -> ${target}`);
   // Link targets resolved from each page's own folder, so `concepts/retries.md` counts from index.md.
   const targets = (f) => new Set([...all[f].matchAll(/\]\((?:\.\/)?([^)#\s]+\.md)/g)].map((m) => path.normalize(path.join(path.dirname(f), m[1]))));
   const hub = files.find((f) => files.every((g) => g === f || targets(f).has(path.normalize(g))));
@@ -62,9 +57,9 @@ function check(ctx) {
   const shots = path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered");
   return failures(
     sampleProblems("developer-docs-onboarding", all, 4),
-    lintSamples(all).map((p) => `developer-docs-onboarding: sample quality: ${p}`),
+    // The checker the skill runs on its own pages before delivery: links, reachability, API links, page rules, samples.
+    checkerProblems("developer-docs-onboarding", dir, { entry: hub ?? (all["index.md"] ? "index.md" : null), api: JOBLINE_API, pkgDir: fixture, pkgName: "jobline", numbers: JOBLINE_NUMBERS }),
     expect.present("developer-docs-onboarding: concept page draws the retry flow as a diagram", diagrams.count >= 1),
-    diagrams.problems.map((p) => `developer-docs-onboarding: concept diagram: ${p}`),
     renderPages(all, { shotsDir: shots }).map((p) => `developer-docs-onboarding: rendered: ${p}`),
     hub ? coldReader(all, { entry: hub, tasks: READER_TASKS }).map((p) => `developer-docs-onboarding: ${p}`) : [],
     thin.length ? `developer-docs-onboarding: empty or stub pages: ${thin.join(", ")}` : null,
@@ -75,9 +70,6 @@ function check(ctx) {
     expect.matches("developer-docs-onboarding: retries shown running with output", Object.values(all).join("\n"), /```(js|javascript)\n(?:(?!```)[\s\S])*throw(?:(?!```)[\s\S])*```[\s\S]{0,800}?```(text|console)?\n(?:(?!```)[\s\S])*attempt[^\n]*\n(?:(?!```)[\s\S])*attempt/i),
     expect.excludes("developer-docs-onboarding: quickstart has the reader work inside the library checkout", q, /checkout root|root of (the |your )?(jobline )?checkout|\b(save|create|write|run|work)\b[^.\n]{0,40}\binside the (jobline )?checkout|already provides the/i),
     ref ? expect.matches("developer-docs-onboarding: reference examples show their output", all[ref], /```(js|javascript)\n(?:(?!```)[\s\S])*```\s*\n(?:[^\n`]*\n){0,3}```(text|console)?\n/) : null,
-    expect.matches("developer-docs-onboarding: concept page links API names to reference anchors", c, /\]\((\.\/)?[\w-]*(reference|api)[\w-]*\.md#/),
-    expect.matches("developer-docs-onboarding: side-effect warning in a callout", c, /^> \[!(WARNING|IMPORTANT|CAUTION|NOTE)\]/m),
-    broken.length ? `developer-docs-onboarding: broken links: ${broken.join(", ")}` : null,
     expect.present("developer-docs-onboarding: quickstart page", quick),
     expect.present("developer-docs-onboarding: Node 20 prerequisite before the first code block", firstCode > 0 && /node(\.js)?[^\n]{0,20}20/i.test(q.slice(0, firstCode))),
     expect.matches("developer-docs-onboarding: quickstart shows output", q, /```(text|console)\n|output|prints|you should see/i),
@@ -87,8 +79,6 @@ function check(ctx) {
     expect.matches("developer-docs-onboarding: backoff numbers from source", c, /100[\s\S]{0,200}200[\s\S]{0,200}400/),
     expect.matches("developer-docs-onboarding: 4 attempts by default", c, /\b(4|four)\b[^.\n]{0,30}attempts|\bthree retries\b/i),
     expect.matches("developer-docs-onboarding: keys are per queue, not across processes", c, /process/i),
-    expect.excludes("developer-docs-onboarding: concept page holds no install procedure", c, /npm (i|install)\b/),
-    expect.excludes("developer-docs-onboarding: concept page holds save-and-run steps", c, /\bsave (this|it|the [\w ]{0,20}) as\b|^\s*node [\w./-]+\.m?js/im),
     expect.excludes("developer-docs-onboarding: invented persistence", Object.values(all).join("\n"), /\b(redis|postgres|sqlite)\b/i),
   );
 }
