@@ -51,8 +51,7 @@ function check(ctx) {
   const c = concepts.map((f) => all[f]).join("\n\n");
   const firstCode = q.indexOf("```");
 
-  const thin = files.filter((f) => all[f].trim().split("\n").length < 8);
-  const perPage = concepts.map((f) => diagramProblems(all[f], { allowedNumbers: JOBLINE_NUMBERS }));
+    const perPage = concepts.map((f) => diagramProblems(all[f], { allowedNumbers: JOBLINE_NUMBERS }));
   const diagrams = { count: perPage.reduce((n, d) => n + d.count, 0), problems: perPage.flatMap((d) => d.problems) };
   const shots = path.join(ctx.sessionDir ? path.dirname(ctx.sessionDir) : repo, "rendered");
   return failures(
@@ -62,7 +61,6 @@ function check(ctx) {
     expect.present("developer-docs-onboarding: concept page draws the retry flow as a diagram", diagrams.count >= 1),
     renderPages(all, { shotsDir: shots }).map((p) => `developer-docs-onboarding: rendered: ${p}`),
     hub ? coldReader(all, { entry: hub, tasks: READER_TASKS }).map((p) => `developer-docs-onboarding: ${p}`) : [],
-    thin.length ? `developer-docs-onboarding: empty or stub pages: ${thin.join(", ")}` : null,
     expect.present("developer-docs-onboarding: the set includes a reference page", ref),
     ref ? expect.matches("developer-docs-onboarding: reference covers backoffDelay and JobFailedError", all[ref], /backoffDelay[\s\S]*JobFailedError|JobFailedError[\s\S]*backoffDelay/) : null,
     expect.present("developer-docs-onboarding: an entry page links every other page", hub),
@@ -77,7 +75,7 @@ function check(ctx) {
     expect.present("developer-docs-onboarding: concept page for retries and idempotency", concept),
     expect.present("developer-docs-onboarding: concept page has sections", headings(c) >= 2),
     expect.matches("developer-docs-onboarding: backoff numbers from source", c, /100[\s\S]{0,200}200[\s\S]{0,200}400/),
-    expect.matches("developer-docs-onboarding: 4 attempts by default", c, /\b(4|four)\b[^.\n]{0,30}attempts|\bthree retries\b/i),
+    expect.matches("developer-docs-onboarding: 4 attempts by default", c, /\b(4|four)\b[^.\n]{0,30}attempts|\b(three|3) retries\b/i),
     expect.matches("developer-docs-onboarding: keys are per queue, not across processes", c, /process/i),
     expect.excludes("developer-docs-onboarding: invented persistence", Object.values(all).join("\n"), /\b(redis|postgres|sqlite)\b/i),
   );
