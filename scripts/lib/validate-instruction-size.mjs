@@ -3,19 +3,19 @@ import path from 'node:path';
 
 // Source-only ratchet. Runtime adapters add instructions; fix recurring failures with executable checks, not longer rulebooks.
 export const WORD_CAPS = Object.freeze({
-  'shared/CONVENTIONS.md': 1998,
+  'shared/CONVENTIONS.md': 1729,
   'shared/WRITING.md': 716,
   'skills/delivery/babysit/SKILL.md': 1000,
   'skills/delivery/deliver/SKILL.md': 1037,
   'skills/delivery/deliver/references/deliver_answer.md': 117,
   'skills/delivery/deliver/references/model_enforcement.md': 199,
-  'skills/delivery/deliver/references/task_setup.md': 566,
+  'skills/delivery/deliver/references/task_setup.md': 523,
   'skills/delivery/deliver/references/tool_approval.md': 525,
   'skills/delivery/agent-implementation-reviewer/SKILL.md': 642,
   'skills/delivery/agent-implementer/SKILL.md': 509,
   'skills/delivery/implement-plan/SKILL.md': 1240,
   'skills/delivery/implement-outline/SKILL.md': 952,
-  'skills/delivery/review-code/SKILL.md': 1171,
+  'skills/delivery/review-code/SKILL.md': 1168,
   'skills/delivery/verify-implementation/SKILL.md': 2133,
   'skills/delivery/record-evidence/SKILL.md': 3571,
 });

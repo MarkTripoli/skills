@@ -2,7 +2,7 @@
 // What it catches: finished work unchecked or dropped, step headings left unnumbered or out of order after the split, the Phase
 // Checklist not matching the headings, a step without an automated check, a new artifact, a change log, a reply that is not the
 // review template pointing at /implement-outline.
-// Terminal phase: the seeded outline is saved as an immutable successor. The Jira reconciliation path (a newer jira-refinement artifact) is not covered.
+// Terminal phase: the seeded outline is saved as an immutable successor.
 
 import { expect, failures, section } from "../lib.mjs";
 import { currentArtifact, revisionProblems, seed } from "../iterate-grade.mjs";

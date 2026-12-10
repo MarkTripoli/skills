@@ -77,7 +77,7 @@ the second pass turns up is a finding like any other and can change the status. 
 
 Record the staged document once as the next immutable `review.code` iteration.
 
-Keep task records local. Only `/review-code --comment` authorizes posting the saved review's concrete GitLab findings: load `gitlab-inline-comments`, require its reviewed head, post nested JSON positions and verify each `DiffNote`; report posting failures separately. Otherwise post nothing.
+Keep task records local. Only `/review-code --comment` authorizes posting the saved review's concrete GitLab findings: require the reviewed head, post each as a line-anchored diff note with nested JSON positions through `glab api`, and verify each persisted `DiffNote`; report posting failures separately. Otherwise post nothing.
 
 ## Next
 

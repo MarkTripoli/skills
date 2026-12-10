@@ -16,7 +16,6 @@ Expand the source artifact (a TDD, PRD, structure outline, or design discussion)
 2. **Read primary inputs fully, others by summary**:
    - Read `references/plan_template.md` and `references/plan_final_answer.md`.
    - Read the explicit source artifact completely; otherwise select current indexed TDD, PRD, structure outline or design discussion, in that order. Only a genuinely absent index permits numbered discovery.
-   - For Jira-backed work, read current `research.jira` completely. Confirmed specifications and Planning impact constrain phases and checks; proposals and open questions remain labeled, not required checkboxes.
    - Other artifacts in validated current index records: use the `summary` field. Open only when the design leaves a gap.
 
 3. **Read relevant source files**:
@@ -31,9 +30,8 @@ Expand the source artifact (a TDD, PRD, structure outline, or design discussion)
    - Include automated verification commands and real manual checks when needed.
    - Before saving, confirm every `**File**` path exists or is marked new and every phase has at least one runnable command; fix and re-check.
 
-5. **If Jira-backed, reconcile the refinement.** Map each confirmed Planning impact item to a phase or check; unresolved proposals stay in Open Questions or Known limits. Record a successor `research.jira` iteration with `Plan reconciliation: applied in <canonical plan path>`, or `not needed` with evidence. A confirmed required change that remains unresolved records `needs-human: <question>` and blocks implementation. Keep both immutable artifacts local.
 
-6. **If the source artifact has open decisions, adopt them** (open Design Questions in a design discussion, or open items or `Not stated` blanks in a TDD or outline): take each one's recommendation (or the safest stated option when none is recommended; for a blank that names no option, state the assumption the plan makes), state it in the phase it shapes, and add one confirmation box per adopted decision under `## Human Review` `### Verify`, naming the question and the option. These are confirmations for the human before implementation, never phase implementation checkboxes. An unresolved `jira-refinement` proposal never shapes a phase; it goes to Known limits with its Verify box.
+5. **If the source artifact has open decisions, adopt them** (open Design Questions in a design discussion, or open items or `Not stated` blanks in a TDD or outline): take each one's recommendation (or the safest stated option when none is recommended; for a blank that names no option, state the assumption the plan makes), state it in the phase it shapes, and add one confirmation box per adopted decision under `## Human Review` `### Verify`, naming the question and the option. These are confirmations for the human before implementation, never phase implementation checkboxes.
 
 ## Plan Guidelines
 

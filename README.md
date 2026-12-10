@@ -8,14 +8,6 @@ Work with Claude Code, Codex, Oh My Pi, Pi, other agent what read `SKILL.md` fil
 
 The local Safety Dance Git gate and durable validation daemon are documented in [docs/safety-dance.md](docs/safety-dance.md). Its binary releases are separate from skill installation and Changesets.
 
-## Slack coordinator
-
-The standalone `slack-coordinator` skill operates the daemon that reports run status and receives owner steering. Install the skill independently; build and onboard the daemon separately as described in [docs/slack-coordinator.md](docs/slack-coordinator.md). The delivery group's `agent-slack-control-plane` remains responsible for delivery-task and Jira-run visibility; it does not require the daemon.
-
-## Jira issue hierarchy
-
-The standalone [`jira-issue-hierarchy`](skills/integrations/jira-issue-hierarchy/SKILL.md) skill drafts Epics and Stories from approved requirements, authors Sub-tasks when Story work starts, and checks QA readiness against the selected project's observed hierarchy and workflow. Its portable templates ship with the skill; they do not prescribe a Jira project, label or transition. Install it alone or select `video-iterative-orchestration` to include it as a dependency. See the [quick start](docs/cheatsheet.md).
-
 ## Babysit pull requests
 
 [`babysit`](skills/delivery/babysit/SKILL.md) supervises a frozen PR set and source-backed cross-project dependencies, prioritizes CI/review repairs, and merges only with explicit scoped authority, current required CI and host protections. GitHub is the default; an explicitly selected GitLab scope uses that host's protocol. Ordinary scoped repairs need source access and deciding checks, not old task artifacts, baselines, sealed evidence or helper preflight; full delivery proof remains binding when explicitly required by the owner, repository or original task. The [repository installer quick start](docs/getting-started.md#babysit-selected-gitlab-prs) provides existing companions without requiring their workflow. Queued requests are not merged. Monitoring lasts only while the session or an observed runtime scheduler remains active. `/deliver` stays never-merge.
@@ -105,7 +97,7 @@ Reusable capabilities are aligned with source revision `4d2f93020c712d58cc41cad4
 - [Workflow inputs and steps](workflows/delivery.md), [model selection](docs/model-routing.md), [agent setup](runtimes/)
 - [Session memory](docs/context-management.md), [verification](docs/verification.md), [app testing](docs/app-testing.md)
 
-Skill source: `skills/delivery/<name>/` and standalone directories under `skills/` (including `show-me`, `explain`, `slack-coordinator`, and `jira-issue-hierarchy`).
+Skill source: `skills/delivery/<name>/` and standalone directories under `skills/` (including `show-me` and `explain`).
 
 ## License
 

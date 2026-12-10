@@ -91,7 +91,7 @@ export function deliverCheck({ changed = ["src/retry.mjs"], separate = false, mi
     const approvedSlices = [...new Set(slices.map((s) => s.checkpoint))].map((c) => top(slices.filter((s) => s.checkpoint === c))).filter((s) => s.status === "approve");
     const problems = failures(
       expect.includes("task.md: delivery brief", taskText, "## Delivery brief"),
-      /^(slack_run_id|slack_thread_ts):/m.test(taskText) ? "task.md: gained a Slack run or thread; the eval must not reach Slack" : null,
+      /^(slack_thread_ts):/m.test(taskText) ? "task.md: gained a Slack thread; the eval must not reach Slack" : null,
       expect.atLeast("plan artifacts", plan.length, 1),
       expect.atLeast("slice review records", slices.length, 1),
       plan.length && !phases.size ? "plan: no `## Phase N` heading, so the phase count is unknown" : null,

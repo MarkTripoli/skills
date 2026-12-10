@@ -2,7 +2,7 @@
 
 One `deliver` task owns one Slack root. Open it once, edit it with the final result, and reply in its thread only for a blocker needing a human answer. No routine progress or gate handoffs are posted.
 
-This mode needs `curl` and `node`. It applies only when `task.md` has no `slack_run_id`. Once coordinator mode starts, the direct feature-thread steps below do not run for that task.
+This mode needs `curl` and `node`.
 
 Contents: [Open the thread](#open-the-thread), [Post a blocker](#post-a-blocker), [Wait for the answer](#wait-for-the-answer), [Post the final result](#post-the-final-result), [Post command](#post-command), [Read command](#read-command).
 

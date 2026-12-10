@@ -13,7 +13,7 @@ If no artifact is named, use current `planning.structure` from `index.json`. Fee
 
 ## Initial Check
 
-If no feedback, no artifact target, and no newer `jira-refinement` Planning impact, ask and wait:
+If no feedback and no artifact target, ask and wait:
 
 ```text
 I can revise the structure outline now. Send the phase, scope, validation, or open-question change you want handled first.

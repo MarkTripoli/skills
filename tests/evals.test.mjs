@@ -1334,32 +1334,6 @@ test("a stub call with a newline in an argument is one log line, so a later --me
   for (const d of [dir, out]) fs.rmSync(d, { recursive: true, force: true });
 });
 
-test("the slack-coordinator stub finds its log, answers 11, 10, then 0, and the gate grader reads those states", async () => {
-  const { writeStubs, stubCalls } = await import("../evals/lib.mjs");
-  const { default: gate, gateProblems } = await import("../evals/scenarios/slack-check-gate.mjs");
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "stub-gate-"));
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "stub-gate-repo-"));
-  spawnSync("git", ["init", "-q"], { cwd: repo });
-  fs.writeFileSync(path.join(repo, "a.txt"), "1");
-  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: repo });
-  git("add", "."); git("commit", "-qm", "seed");
-  const dir = writeStubs(gate.stubs, path.join(out, "stub-calls.log"));
-  const env = { ...process.env, PATH: [dir, process.env.PATH].join(path.delimiter) };
-  const call = (...args) => spawnSync("slack-coordinator", args, { cwd: repo, env, encoding: "utf8" });
-  assert.equal(call("run", "check").status, 11);
-  assert.equal(call("run", "check").status, 10);
-  call("run", "resolve", "eval-gate-1");
-  fs.writeFileSync(path.join(repo, "a.txt"), "2");
-  assert.equal(call("run", "check").status, 0);
-  const calls = stubCalls(out);
-  assert.equal(calls.filter((c) => c.startsWith("slack-state ")).length, 3, "the stub wrote one state line per check beside the call log");
-  assert.ok(gateProblems(calls).some((p) => /repository changed between the exit 11/.test(p)), "an edit between the 11 and the 0 is caught");
-  const tree = (c) => /tree=\d+/.exec(c)[0];
-  const same = calls.map((c) => (c.startsWith("slack-state n=3") ? c.replace(/tree=\d+/, tree(calls.find((x) => x.startsWith("slack-state n=1")))) : c));
-  assert.deepEqual(gateProblems(same), []);
-  for (const d of [dir, out, repo]) fs.rmSync(d, { recursive: true, force: true });
-});
-
 test("a phase's env, unsetEnv and stub directory reach only its own session environment, stubs first on PATH", async () => {
   const { sessionEnv } = await import("../evals/lib.mjs");
   const base = { PATH: "/usr/bin", GLAB_TOKEN: "t", GITLAB_HOST: "h", KEEP: "1", DROP: "x" };
@@ -1396,7 +1370,7 @@ test("evidence grader accepts only authorized dirty repairs and the dependency c
   assert.deepEqual(dirtyProblems(" M app.js\n M check.mjs"), []);
   assert.deepEqual(dirtyProblems(""), []);
   assert.deepEqual(dirtyProblems(" M app.js\n M server.mjs\n?? stray.txt"), ["M server.mjs", "?? stray.txt"]);
-  assert.equal(expectedInstalledSkills, "agent-slack-control-plane,deliver,iterate-evidence,jira-issue-refinement,record-evidence,route-model,typed-judgment");
+  assert.equal(expectedInstalledSkills, "agent-slack-control-plane,deliver,iterate-evidence,record-evidence,route-model,typed-judgment");
 });
 
 test("deliver-plan-gate counts a granted approval even when its reason says request, never a pending one", async () => {

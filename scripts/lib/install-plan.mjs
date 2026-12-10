@@ -12,19 +12,18 @@ const TARGET_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex', 'oh-my-pi':
 const SKILL_DEPENDENCIES = {
   'route-model': ['typed-judgment'],
   'configure-model-routing': ['route-model'],
-  babysit: ['resolve-pr-reviews', 'verify-implementation', 'test-app', 'review-code', 'record-evidence', 'iterate-evidence', 'describe-pr', 'slack-coordinator'],
-  deliver: ['route-model', 'record-evidence', 'iterate-evidence', 'jira-issue-refinement', 'agent-slack-control-plane'],
+  babysit: ['resolve-pr-reviews', 'verify-implementation', 'test-app', 'review-code', 'record-evidence', 'iterate-evidence', 'describe-pr'],
+  deliver: ['route-model', 'record-evidence', 'iterate-evidence', 'agent-slack-control-plane'],
   'jev-ui': ['typed-judgment', 'record-evidence'],
   'record-evidence': ['deliver'],
   'iterate-evidence': ['record-evidence', 'deliver'],
-  'group-review': ['gitlab-inline-comments'],
   'rfc-six-pager': ['technical-writing'],
   'author-skill': ['skill-doctor'],
   'video-iterative-development': ['record-evidence'],
-  'video-iterative-orchestration': ['agent-implementation-reviewer', 'extract-figma-visuals', 'feature-conformance', 'jira-issue-hierarchy', 'land-pr-stack', 'slack-coordinator', 'video-iterative-development'],
+  'video-iterative-orchestration': ['agent-implementation-reviewer', 'extract-figma-visuals', 'feature-conformance', 'land-pr-stack', 'agent-slack-control-plane', 'video-iterative-development'],
   ...Object.fromEntries(['implement-plan', 'implement-outline', 'iterate-implementation', 'fix-bug', 'reproduce-bug', 'fix-code-review', 'describe-pr'].map(name => [name, ['deliver']])),
   ...Object.fromEntries(['verify-implementation', 'test-app', 'resolve-pr-reviews'].map(name => [name, ['deliver', 'typed-judgment']])),
-  'review-code': ['deliver', 'typed-judgment', 'gitlab-inline-comments'],
+  'review-code': ['deliver', 'typed-judgment'],
 };
 const BINARY = { 'claude-code': 'claude', codex: 'codex', 'oh-my-pi': 'omp', pi: 'pi' };
 

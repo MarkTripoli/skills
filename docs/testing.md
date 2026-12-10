@@ -81,17 +81,11 @@ Receipt round numbers remain contiguous across successor approvals. Approvals do
 
 The safe projected native fixture `tests/fixtures/deliver-small-bug-native-scratch.json` retains relevant actual event fields from `evals/results/20261001-041919`, omitting every runtime `systemPrompt`. Scratch writes and the quoted shell heredoc prove authorship, but neither final child loaded its assigned full skill. The regression preserves those missing-skill failures; it does not turn the retained failed live run into a pass. A fresh source-current model run must prove the corrected native writer and explicit installed full-skill loading instructions.
 
-## Slack coordinator proof boundaries
-
-`npm run test:slack-coordinator` is the offline Slack coordinator gate. It runs the Go race tests, `go vet`, and a temporary binary build in `tools/slack-coordinator/` without Slack credentials; inbound Socket Mode events and connection health are exercised through injected events and a fake Slack HTTP server.
-
-Live Slack/Jira field delivery, Socket Mode inbound replies, and launchd or systemd restart after `kill -9` are deferred evidence; they require a Slack workspace or a supervising host.
-
 ## Single-orchestrator runtime proof
 
 Offline checks do not prove live worker/session isolation. Run the live scenarios `deliver-small-bug`, `deliver-separate-builder` and `deliver-resume` with `node evals/run.mjs <scenario> --keep --max-time 40` when authenticated runtime access is configured. These exercise head/model-bound independent review, fresh sessions, resume state and blocked publication. Retain only observed scenario output as evidence; upstream recordings are not proof of this checkout.
 
-Jira hierarchy/refinement scenarios are draft-only. Immutable indexed tasks select validated current semantic records; legacy tasks use numbered discovery only when the index is absent. The retained security and solo-comparison scenarios remain separate. Scoped offline coverage: `node --test tests/evals.test.mjs tests/deliver-evals.test.mjs tests/deliver-grade.test.mjs tests/deliver-sessions.test.mjs tests/deliver-native-transport.test.mjs tests/evidence-flows.test.mjs tests/delivery-comparison.test.mjs`.
+Immutable indexed tasks select validated current semantic records; legacy tasks use numbered discovery only when the index is absent. The retained security and solo-comparison scenarios remain separate. Scoped offline coverage: `node --test tests/evals.test.mjs tests/deliver-evals.test.mjs tests/deliver-grade.test.mjs tests/deliver-sessions.test.mjs tests/deliver-native-transport.test.mjs tests/evidence-flows.test.mjs tests/delivery-comparison.test.mjs`.
 
 ## Safety Dance proof boundaries
 

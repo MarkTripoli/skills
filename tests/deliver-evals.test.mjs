@@ -151,8 +151,6 @@ test("the evidence subject's environment keeps Slack out of reach in both shapes
   for (const env of shapes) {
     assert.deepEqual(Object.keys(env).filter((k) => /^SLACK_(?!AGENT_ENV_FILE$)/i.test(k)), []);
     assert.equal(env.SLACK_AGENT_ENV_FILE, isolated.SLACK_AGENT_ENV_FILE);
-    const stub = path.join(env.PATH.split(path.delimiter)[0], "slack-coordinator");
-    assert.equal(spawnSync(stub, { encoding: "utf8" }).status, 1, "the first slack-coordinator on PATH fails");
     assert.ok(!fs.existsSync(env.SLACK_AGENT_ENV_FILE));
   }
   assert.equal(shapes[0].ITERATE_EVIDENCE_CAPTURE_PAUSE, "/p");
@@ -225,17 +223,13 @@ test("ompShim sends a nested omp session to its own directory and leaves the run
 test("live evals run without the operator's Slack", async () => {
   const { isolatedEnv } = await import("../evals/lib.mjs");
   const env = isolatedEnv({ PATH: "/usr/bin", SLACK_BOT_OAUTH_TOKEN: "x", SLACK_AGENT_BOT_TOKEN: "y", KEEP: "1" });
-  const [stubs, rest] = env.PATH.split(path.delimiter);
-  assert.equal(rest, "/usr/bin");
+  const stubs = path.dirname(env.SLACK_AGENT_ENV_FILE);
+  assert.equal(env.PATH, "/usr/bin");
   assert.equal(env.KEEP, "1");
   assert.equal(env.SLACK_BOT_OAUTH_TOKEN, undefined);
   assert.equal(env.SLACK_AGENT_BOT_TOKEN, undefined);
   assert.ok(!fs.existsSync(env.SLACK_AGENT_ENV_FILE));
-  try {
-    assert.equal(spawnSync(path.join(stubs, "slack-coordinator")).status, 1);
-  } finally {
-    fs.rmSync(stubs, { recursive: true, force: true });
-  }
+  fs.rmSync(stubs, { recursive: true, force: true });
 });
 
 test("indexed evaluation selection ignores unregistered numbered files and rejects tampering", (t) => {

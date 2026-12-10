@@ -47,11 +47,7 @@ Ordinary scoped CI/review repairs proceed with actual source access and deciding
 
 Merges need explicit scoped authority, current required CI/review and host-confirmed protections and dependencies. Keep source-SHA guards and native train policy; queued cars are not merged, and children wait for confirmed prerequisite merges. Cancel unsafe queued work and read back actual merged state. Native trains and full-description writes retain host race limitations.
 
-Load references only for the next operation: repair guidance when fixing, merge guidance when ready, and Slack/Jira/breadcrumb details only when requested or configured. Monitoring lasts only while a session or observed scheduler remains active; no daemon is installed. Optional Slack uses one owned coordinator thread or explicit pre-coordinator MCP mode; Jira writes need issue-specific permission. See [the workflow contract](../workflows/delivery.md#babysit-an-existing-pr-set).
-
-## Draft Jira issues
-
-Install `jira-issue-hierarchy` to draft Epics and Stories from approved requirements, draft implementation children at Story start, or check QA readiness. Its [portable templates](../skills/integrations/jira-issue-hierarchy/references/jira-issue-templates/README.md) ship with the skill. The selected project's observed hierarchy, fields, QA labels and transitions remain authoritative. Selecting `video-iterative-orchestration` includes this companion.
+Load references only for the next operation: repair guidance when fixing, merge guidance when ready, and Slack/Jira/breadcrumb details only when requested or configured. Monitoring lasts only while a session or observed scheduler remains active; no daemon is installed. Optional Slack uses one owned thread through an explicitly selected Slack MCP tool; Jira writes need issue-specific permission. See [the workflow contract](../workflows/delivery.md#babysit-an-existing-pr-set).
 
 ## Inspect and repair recorded behavior
 
@@ -101,4 +97,4 @@ For teaching and explanation, writing, merge-risk and review, codebase design, s
 
 ## Slack visibility
 
-[`agent-slack-control-plane`](../skills/delivery/agent-slack-control-plane/SKILL.md) describes sparse feature updates and opt-in work-item run visibility and steering. It does not implement product work. Installing the skill does not by itself enable automatic task threading or provide a Slack daemon; follow the skill's operating contract and use [Slack coordinator](slack-coordinator.md) for the separately installed daemon.
+[`agent-slack-control-plane`](../skills/delivery/agent-slack-control-plane/SKILL.md) describes sparse feature updates and opt-in work-item run visibility and steering. It does not implement product work. Installing the skill does not by itself enable automatic task threading; follow the skill's operating contract.

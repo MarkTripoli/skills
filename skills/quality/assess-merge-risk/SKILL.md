@@ -48,7 +48,7 @@ The merged tree is the code as it will be after the merge, built in memory. Sear
 Intent decides whether an effect is the goal, a side effect, or a defect against the spec. Read whichever of these exist, most authoritative first, and note each one read:
 
 1. The linked ticket: the key or link from the PR title, branch or description, read through the tracker's connector or CLI when the runtime has one (`gh issue view` for a GitHub issue).
-2. Task artifacts for the branch: resolve the configured task root per the conventions and find the matching task. Validate its index and ledger, then read current digest-validated `design.prd`, `design.tdd`, `planning.plan` or `planning.structure`, and `research.jira` records. Never pick artifacts by newest filename or edit indexed records. Only a genuinely absent index uses legacy selection.
+2. Task artifacts for the branch: resolve the configured task root per the conventions and find the matching task. Validate its index and ledger, then read current digest-validated `design.prd`, `design.tdd`, and `planning.plan` or `planning.structure` records. Never pick artifacts by newest filename or edit indexed records. Only a genuinely absent index uses legacy selection.
 3. Docs in the merged tree about what the diff changes: PRDs, ADRs, `docs/`, the repository's `AGENTS.md` and any definition of high-risk changes. Search for each changed screen, feature and component by name, `git grep -il '<name>' <merged-tree> -- '*.md' '*.mdx'`, and read every doc that covers it, as well as docs the diff touches or the PR or ticket names.
 4. Pages the PR or ticket links (a wiki, a design file), when a connector can read them.
 5. The PR title and description.
