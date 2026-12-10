@@ -1,5 +1,11 @@
 # @marktripoli/skills
 
+## 6.1.0
+
+### Minor Changes
+
+- [#168](https://github.com/MarkTripoli/skills/pull/168) [`c0f0120`](https://github.com/MarkTripoli/skills/commit/c0f0120aac82ea5a783bb308d3905fc0eedf75b4) Thanks [@Triippz](https://github.com/Triippz)! - developer-docs: code samples, diagrams and page layout get their own rules (references/code-samples.md, references/visuals.md), and step 4 replays every sample, renders each page, and sends a cold reader through a doc set from its entry page. The evals now run the samples against the fixture, lint them, check diagrams against the source, render pages in a browser, and test that a newcomer finds answers within three pages.
+
 ## 6.0.0
 
 ### Major Changes
