@@ -28,6 +28,7 @@
     "./skills/delivery/agent-slack-control-plane",
     "./skills/delivery/agent-web-search-researcher",
     "./skills/quality/assess-merge-risk",
+    "./skills/quality/assess-security-risk",
     "./skills/authoring/author-skill",
     "./skills/delivery/babysit",
     "./skills/quality/blast-radius",
