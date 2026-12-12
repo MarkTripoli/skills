@@ -1,5 +1,11 @@
 # @marktripoli/skills
 
+## 6.3.0
+
+### Minor Changes
+
+- [#174](https://github.com/MarkTripoli/skills/pull/174) [`208051f`](https://github.com/MarkTripoli/skills/commit/208051fc6c0d7d78e472d8e7274cf89247017286) Thanks [@Triippz](https://github.com/Triippz)! - Add `/assess-security-risk` for source-only security reviews, threat model drafts, and opt-in dependency advisory checks.
+
 ## 6.2.0
 
 ### Minor Changes
