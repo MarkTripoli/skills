@@ -1,99 +1,53 @@
 ---
 name: describe-pr
-description: Writes or updates the pull request description from the task's verification, review and hosted evidence, then publishes it and the evidence comment with gh. Use when the user runs /describe-pr, asks for a PR description, or review and recording are done and the PR needs publishing; not for answering review threads (use /resolve-pr-reviews).
+description: Explains what a pull request changes, how it fits the system, and what proves it, then drafts it locally or publishes it and the evidence comment with gh. Use when the user runs /describe-pr, asks for a reviewer-facing PR description, or delivery evidence is ready to publish; not for answering review threads (use /resolve-pr-reviews).
 ---
 
 Read the [writing guide](https://github.com/MarkTripoli/skills/blob/main/shared/WRITING.md) and the [collection conventions](https://github.com/MarkTripoli/skills/blob/main/shared/CONVENTIONS.md) before drafting, revising, or replying; a checkout of the collection has both under `shared/`.
 
 # Pull Request Description
 
-Create or update the PR description only after current, recorded behavior evidence can be published in both the description and a distinct PR comment.
+Write for a reviewer who was not on the task. Answer three questions in one skim: What changes? How does it work in this system? What proves it?
 
-## Workflow
+### 1. Load context
 
-### 0. Load context
+When there is a task, read `task.md` first, then select current verification, review, recording, and inspection records from `index.json` per the conventions. Scan numbered files only for a legacy task without an index. Read supplied `@file` inputs and the relevant task or ticket criteria. If an existing delivery's task is absent here, locate its original worktree rather than reconstructing a baseline.
 
-Locate the task directory and read `task.md` per the conventions before reading other files; select current artifacts from `index.json` (scan numbered files only for a legacy task without an index). For an existing delivery whose local task is absent, locate its original worktree; never invent a retrospective baseline. A standalone request may open metadata under the resolved root, but final delivery publication still requires authentic current evidence.
+An explicit local draft request uses the available diff and evidence, skips publication prerequisites and all remote writes (including pushes), and ends at step 4. It does not need a task directory or a GitHub draft PR. For publication without a task, open metadata under the resolved task root; authentic current proof is still required.
 
-Read from this skill directory:
+### 2. Read the change
 
-- `references/pr_description_template.md`
-- `references/show-me.md`
-- `references/pr_walkthrough_example.html` (user wants HTML walkthrough only)
-- `references/pr_description_final_answer.md`
+Resolve the base from the existing PR (`gh pr view --json url,title,number,baseRefName,headRefName,headRefOid,body,isDraft`), then task `base:`, then the repository default (`git symbolic-ref --short refs/remotes/origin/HEAD`, or local `main` without a remote). Read `git diff <base>...HEAD` and the surrounding code. For a local draft, include requested uncommitted changes when present and distinguish them from the tested revision.
 
-### 1. Read template
+For `/deliver`, inspect `git diff --stat <base>...HEAD` and the approved slicing decision against `shared/SLICING.md`. Count generated files and lockfiles separately. Recut an oversized hand-written change into independently reviewable children before publication.
 
-Read `references/pr_description_template.md`. Keep the full body: Purpose, optional task acceptance criteria, Special things to note, Evidence with Recorded tests, Change outline, and Human Review (Review targets, Verify, Known limits). Never publish a provisional/minimal body as final. No changelog, local verification report, plan appendix, or long narrative.
+If the task has a plan, assign `agent-implementation-reviewer` to compare it with the implementation against the base and report only reviewer-relevant deviations. Read the worker's final result and verify material claims against the diff.
 
-The Evidence section is required for every delivery PR: one real hosted recording per required surface, exact tested/head revisions, per-test result and cue, a distinct comment permalink on this PR. A direct URL and a claimed MIME or `passed` result are not proof.
+### 3. Confirm publishable evidence
 
-### 2. Identify or create PR
+For a local draft, read available results and record what was not tested or has no hosted proof. Otherwise:
 
-Discover the pull request and diff with `git` and GitHub CLI (`gh`):
+1. Run `node <skills-dir>/deliver/contract.mjs status <task-dir>` for delivery tasks. Require authentic baseline/policy, current verification and clean review when required, and sealed recording and inspection. Only Hosted PR description may remain missing. Source changes invalidate those prerequisites; follow the contract's next action.
+2. Account for every acceptance criterion. Derive the required UI, CLI, API, and agent surfaces from the behavior, not file extensions. Inspect each original capture at its direct GitHub user-attachment or raw gist URL: playable live video for UI; original invocation, tested full SHA, successful exit/status/outcome, and observed output for text. Screenshots supplement video. A reachable URL, MIME header, or receipt status alone does not establish proof.
+3. Bind the tested revision to the current PR head. Behavior-changing differences require recapture. A failed test, a required but untested surface, or an unsupported, unverified, or stale capture blocks final publication. A GitHub draft solely for uploading an attachment follows the exception in `references/publication.md`; a local-only recording is not itself a reason to open one.
 
-```bash
-git status --short --branch
-gh pr view --json url,title,number,baseRefName,headRefName
-git diff --name-status <base>...HEAD
-git diff <base>...HEAD
-```
+### 4. Write the reviewer brief
 
-`<base>` is the existing pull request's base, else `base:` from `task.md` when present, else the repository default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`).
+Read `references/pr_description_template.md`. Use its order and required headings. Add fields the target repository requires without replacing the delivery proof fields. Aim for at most 250 words of delivery-owned prose, excluding required evidence fields and rows. Keep facts needed for a merge decision even when they exceed that target.
 
-If no PR exists, inspect branch status and committed changes. Commit and push code with explicit paths when required; task metadata remains local and ignored. Require readable hosted proof in the PR description and a distinct comment before making the PR ready for review. If GitHub's PR upload is the only available host, a draft PR may be created solely to host the capture; return to `/record-evidence` to verify the hosted proof before writing the final description.
+- Explain the system rule before the proof. For a new subsystem or changed boundary, data model, timing, or behavior, read `references/show-me.md` and teach the change with one view in `## Change outline`. For a simple local change, use a sentence.
+- Put observed outcomes in `## Evidence`, not in the teaching view. Select observations that would differ if the behavior broke. Keep routine check inventories, suite totals, and review rounds in the private records. State material deviations or gaps inline.
+- Ask for a decision or check the reviewer still needs to make. Name the residual risk separately. Keep local receipt paths out of the description.
+- Include a walkthrough only when asked: use `references/pr_walkthrough_example.html` with real diff nodes, save it outside the task root, and link only its approved hosted copy.
 
-The title is a Conventional Commits subject under the conventions' rule: `<type>(<scope>): <description>`, lower-case description, no trailing period, at most 72 characters including the type and scope. Write it for the change as a whole, not the first commit. Before creating or retitling, run `node scripts/check-commits.mjs --title "<title>"` when the repository has that script; otherwise count the characters and match the pattern yourself. A title that fails is shortened or rewritten; it is never sent to GitHub, because the `Commits` check fails the pull request on it.
+For an existing PR, fetch the full live body before drafting. Replace only identifiable delivery-owned content, including legacy sections that would duplicate the brief. Preserve human-owned text and babysit breadcrumbs according to `references/publication.md`.
 
-### 3. Gather context
+Save the uncommitted body in scratch outside the resolved task root. For a local draft, give its path and name any missing proof. Stop without a publication claim or handoff.
 
-Read `task.md` or `ticket.md`, explanatory metadata selected through current index records, and `@file` inputs. Require current hosted proof and read current `review.verification` when present. Enumerate required UI, CLI, API, and agent surfaces from the task and change, not file extensions. Inspect every capture at its direct supported host: a GitHub user-attachment or raw gist, with actual video bytes and playback for UI, or original invocation, tested SHA, successful exit/status/outcome, and observed output for text. A PNG, HTML page, self-reported prose, or URL/MIME alone does not prove a recording. Require a substantive passing Recorded tests row with timestamp/output-line cue for each surface and passing rows for every required behavior. A failed or required-untested target blocks `result: passed`. Confirm tested code SHA and current PR head; behavior-changing differences require recapture.
+### 5. Publish and report
 
-For a delivery task, run `node <skills-dir>/deliver/contract.mjs status <task-dir>` before final publication. Require authentic baseline/policy, current verification and clean review when required, current sealed recording and inspection; only Hosted PR description may remain missing. Source changes invalidate those prerequisites. Report verification items and review findings inline, never as task-file links. Failed or required-untested surfaces and unverified hosted captures block ready publication rather than becoming a caveat.
+Read `references/publication.md`. Follow its title check, comment-before-final-body ordering, readback, and current-head proof gate. A draft opened to host a capture is not final delivery.
 
-Read full diff plus surrounding code. For `/deliver`, inspect the diff stat and the approved slicing decision against shared/SLICING.md; generated files and lockfiles count separately. Recut an oversized hand-written change into independently reviewable children before publication.
+After verified publication, use `references/pr_description_final_answer.md`. Link to the hosted PR. Summarize changed behavior and any material plan deviation; say `No plan file found` if none exists. End with its single fenced `text` handoff. Under `/deliver`, the orchestrator continues; by hand, the next command records approval.
 
-If the task has a plan, start a child worker for role `agent-implementation-reviewer` with the assignment "Compare <plan path or task dir> with the current implementation against <base>. Return only reviewer-relevant deviations." (see the conventions' Child workers section); wait for it; read its final message. Use only findings you have read from the worker's final message.
-
-Verify important child worker claims against the diff.
-
-### 4. Write description
-
-Template exactly:
-
-- `Purpose`: one sentence.
-- `Special things to note`: one to three bullets. `- None.` when no warnings, migrations, constraints, omissions, surprises.
-- `Acceptance criteria` (only when `task.md` lists them): one bullet per criterion in task order, each naming the command, request, or observation that decides it. A criterion this diff does not satisfy is listed with what is missing; never drop one.
-- `Evidence`: exact `- result: passed`, `- tested: <full code SHA>`, `- current head: <full PR head SHA>`, `- recording: <ui-video|cli-terminal|api-probe|agent-session>`, `- capture: <direct URL>`, `- comment: <distinct permalink on this PR>`. For mixed surfaces use matching `- recording <label>: <type>` and `- capture <label>: <URL>` pairs, with distinct lowercase-hyphenated labels. The separate PR comment repeats tested/head SHA and each recording/capture pair exactly. Include `### Recorded tests` with `| Test | Result | Capture | Cue |`, a substantive `passed` row per pair (`primary` for unlabeled) and a timestamp or output-line cue. Show caveats and nonpassing results honestly; never label the whole result passed with a failed or required-untested target.
-- `Change outline`: compact structural view from `references/show-me.md`. Views that help: data shape, endpoint contract, pseudocode, file tree, component tree, call/control/data flow. `diff` for changes, full shape for new. Focus on files, calls, fields, components, boundaries.
-- `Human Review`: keep `### Review targets`, `### Verify`, and `### Known limits` with concrete review and approval checks; human approval remains separate from recording proof.
-- `Closes #{ISSUE_NUMBER}`, the template's last line: keep it only when `task.md` has `issue: <number>` (an epic child whose issue `start-epic-delivery` opened), filled with that number, so the merge closes the issue; otherwise delete the line and the blank line before it, so the body ends with the Known limits bullet.
-
-Task metadata and review/verification artifacts may remain local, but the PR body must not link their repository-relative paths as proof. Raw recording, report and PR-description files belong outside the resolved task root. Immutable evidence/review metadata and seals remain local there; never upload or commit them. Put reviewable observations and limits in the body itself.
-
-Do not include walkthrough artifacts in the PR body unless asked. When requested, create a separate HTML walkthrough from `references/pr_walkthrough_example.html` with real diff nodes outside the task root, and publish only its approved hosted link.
-
-On updates, refetch the full host body immediately before drafting and each write. Preserve unrelated human-owned text and any complete `<!-- skills:babysit:begin -->`/`<!-- skills:babysit:end -->` section byte-for-byte. Only babysit updates those markers; partial, duplicate, nested or conflicting markers require reconciliation. Replace only delivery-owned template sections. Serialize local writers, merge refreshed bodies and read back preserved content. Host description writes lack a documented atomic expected-body guard, so concurrent human edits can still race; a mismatch makes publication incomplete, not permission to restore a stale body.
-
-
-### 5. Save and publish
-
-Read [the publication protocol](references/publication.md). Follow its complete comment/body ordering, hosted-byte readback, proof command and ready-state gate. Publication needs passing current-head proof; a draft for capture hosting is not final delivery.
-
-### 6. Report
-
-Read and use `references/pr_description_final_answer.md`, linking to the hosted PR instead of a task-local artifact. Include PR URL, file-change summary, deviation summary or `No plan file found`.
-
-The final answer must end with exactly one fenced `text` block. Under `/deliver`, the orchestrator continues the authorized chain; in standalone use, running the next command records human approval.
-
-## Feedback
-
-When feedback arrives, read the live PR body, confirm every hosted recording still covers its required surface at the current head, and publish a complete revised body directly. Behavior-changing feedback requires recapture and updating every affected recording/capture pair and the distinct PR comment first. Never save raw evidence or a description under the task root; current sealed evidence metadata is selected from its immutable series.
-
-## Style
-
-- Engineer to engineer.
-- Reviewable in one pass.
-- Risk before summaries.
-- No filler, slang, unexplained acronyms.
-- For unsupported Git remotes or evidence hosts, explain that this gate supports only GitHub user-attachments and raw gists; arrange explicit support before claiming ready publication. Never report an arbitrary HTTPS URL as gate-approved.
+For feedback, start from the live body. Reuse the verified comment when proof is unchanged. Behavior changes return through current verification, review, recording, and inspection before updating the evidence comment and final body.

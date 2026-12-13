@@ -124,6 +124,8 @@ Each **new session**, in checkout + branch named by last reply. New branch: `<de
 
 The first recording invocation prepares the evidence policy and captures the authentic baseline before implementation when existing behavior changes. The second captures and inspects the result at the current revision. New behavior needs no fabricated baseline. Follow the saved contract's next action rather than running every example command unconditionally.
 
+`/describe-pr` teaches the changed system rule before showing observed results. Ask for a local draft when you want the brief without publishing to GitHub; it stays outside the task directory.
+
 ## `/deliver`
 
 ```text
