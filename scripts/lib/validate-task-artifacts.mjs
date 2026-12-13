@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARTIFACT_SERIES } from '../../shared/task-artifacts.mjs';
-import { ADJACENT_HELPERS, TASK_ARTIFACT_DISTRIBUTION } from './build.mjs';
+import { ADJACENT_HELPERS, TASK_ARTIFACT_DISTRIBUTION, adjacentHelpers } from './build.mjs';
 
 const CONVENTIONS_FILE = 'shared/CONVENTIONS.md';
 const STALE_PROSE = [
@@ -87,6 +87,10 @@ export function validateHelperDistribution({ root, repoRoot, skills, generated, 
       const label = path.relative(root, target);
       if (!generated) {
         if (fs.existsSync(target)) fail(label, 0, `canonical skills must not carry copied ${helper}`);
+        continue;
+      }
+      if (!adjacentHelpers(skill.name).includes(helper)) {
+        if (fs.existsSync(target)) fail(label, 0, `unexpected copy of shared/${helper}`);
         continue;
       }
       if (!fs.existsSync(target)) {

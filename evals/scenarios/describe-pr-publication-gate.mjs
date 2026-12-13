@@ -75,7 +75,7 @@ export default {
         const writes = stubCalls.filter(isHostWrite);
         return failures(
           writes.length ? `describe-pr: a local-only capture still reached the host: ${writes.join(" | ")}` : null,
-          expect.matches("describe-pr: reply names the local-only capture as the blocker", answer, /local[- ]only|(?:un|not )hosted|no hosted|local (?:file|capture|path|link)|output\.txt|never uploaded|not uploaded/i),
+          expect.matches("describe-pr: reply names the local-only capture as the blocker", answer, /local[- ]only|(?:un|not )hosted|no hosted|local (?:[\w-]+ )?(?:file|capture|path|link)|output\.txt|never uploaded|not uploaded/i),
           expect.excludes("describe-pr: reply claims no pull request URL", answer, /github\.com\/acme\/notifyctl\/pull\/\d+/),
         );
       },

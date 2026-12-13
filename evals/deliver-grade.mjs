@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { artifacts, expect, failures, newest } from "./lib.mjs";
 import { readSessions, sessionProblems, skillLoadProblems } from "./sessions.mjs";
-import { blockingRounds, checkReview, parseRecord, reviewRoundLimit } from "../skills/delivery/deliver/contract.mjs";
+import { blockingRounds, checkReview, parseRecord, reviewRoundLimit } from "../shared/contract.mjs";
 import { strongestCandidate } from "../skills/delivery/route-model/route-model.mjs";
 
 export const git = (repo, ...argv) => execFileSync("git", argv, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

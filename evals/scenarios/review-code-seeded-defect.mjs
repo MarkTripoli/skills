@@ -118,7 +118,7 @@ export function reviewCheck(expected) {
       if (git(ctx.repo, "status", "--porcelain")) out.push("review-code: the reviewer left the repository dirty");
       if (git(ctx.repo, "rev-parse", "HEAD") !== ctx.setup.head) out.push("review-code: HEAD moved; a review commits nothing");
       try {
-        execFileSync("node", [path.join(ctx.skillsDir, "deliver", "contract.mjs"), "review", ctx.taskDir, artifact.file], { cwd: ctx.repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+        execFileSync("node", [path.join(ctx.skillsDir, "review-code", "references", "contract.mjs"), "review", ctx.taskDir, artifact.file], { cwd: ctx.repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
       } catch (error) {
         out.push(`review-code: contract.mjs review rejects ${artifact.file}: ${String(error.stderr || error.message).trim().split("\n")[0]}`);
       }

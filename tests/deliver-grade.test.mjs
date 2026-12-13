@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { deliverCheck } from "../evals/deliver-grade.mjs";
-import { sourceRevision } from "../skills/delivery/deliver/contract.mjs";
+import { sourceRevision } from "../shared/contract.mjs";
 import { initTaskArtifacts, reserveArtifactIteration, recordArtifact } from "../shared/task-artifacts.mjs";
 
 const economy = "anthropic/claude-sonnet-5-5";

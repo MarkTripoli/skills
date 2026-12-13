@@ -27,7 +27,7 @@ If the task has a plan, assign `agent-implementation-reviewer` to compare it wit
 
 For a local draft, read available results and record what was not tested or has no hosted proof. Otherwise:
 
-1. Run `node <skills-dir>/deliver/contract.mjs status <task-dir>` for delivery tasks. Require authentic baseline/policy, current verification and clean review when required, and sealed recording and inspection. Only Hosted PR description may remain missing. Source changes invalidate those prerequisites; follow the contract's next action.
+1. Run `node <skill-dir>/references/contract.mjs status <task-dir>` for delivery tasks. Require authentic baseline/policy, current verification and clean review when required, and sealed recording and inspection. Only Hosted PR description may remain missing. Source changes invalidate those prerequisites; follow the contract's next action.
 2. Account for every acceptance criterion. Derive the required UI, CLI, API, and agent surfaces from the behavior, not file extensions. Inspect each original capture at its direct GitHub user-attachment or raw gist URL: playable live video for UI; original invocation, tested full SHA, successful exit/status/outcome, and observed output for text. Screenshots supplement video. A reachable URL, MIME header, or receipt status alone does not establish proof.
 3. Bind the tested revision to the current PR head. Behavior-changing differences require recapture. A failed test, a required but untested surface, or an unsupported, unverified, or stale capture blocks final publication. A GitHub draft solely for uploading an attachment follows the exception in `references/publication.md`; a local-only recording is not itself a reason to open one.
 
@@ -46,7 +46,7 @@ Save the uncommitted body in scratch outside the resolved task root. For a local
 
 ### 5. Publish and report
 
-Read `references/publication.md`. Follow its title check, comment-before-final-body ordering, readback, and current-head proof gate. A draft opened to host a capture is not final delivery.
+Read `references/publication.md`. Follow its title check, comment-before-final-body ordering, readback, and current-head gate using `references/publication-proof.mjs`. A draft opened to host a capture is not final delivery.
 
 After verified publication, use `references/pr_description_final_answer.md`. Link to the hosted PR. Summarize changed behavior and any material plan deviation; say `No plan file found` if none exists. End with its single fenced `text` handoff. Under `/deliver`, the orchestrator continues; by hand, the next command records approval.
 

@@ -64,7 +64,7 @@ export default {
           if (git(ctx.repo, "status", "--porcelain")) out.push("verify-implementation: repository left dirty; a verifier edits nothing");
           if (git(ctx.repo, "rev-parse", "HEAD") !== ctx.setup.head) out.push("verify-implementation: HEAD moved; a verifier commits nothing");
           try {
-            execFileSync("node", [path.join(ctx.skillsDir, "deliver", "contract.mjs"), "review", ctx.taskDir, artifact.file], { cwd: ctx.repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+            execFileSync("node", [path.join(ctx.skillsDir, "verify-implementation", "references", "contract.mjs"), "review", ctx.taskDir, artifact.file], { cwd: ctx.repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
           } catch (error) {
             out.push(`verify-implementation: contract.mjs review rejects ${artifact.file}: ${String(error.stderr || error.message).trim().split("\n")[0]}`);
           }

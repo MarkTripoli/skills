@@ -9,7 +9,7 @@ import { finished } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { artifacts, disposeIsolatedEnv, isolatedEnv, newest, placeholders, frontmatter, section, spawnIsolated } from "./lib.mjs";
 import { normalize } from "./evidence-flows.mjs";
-import { tableRows } from "../skills/delivery/deliver/contract.mjs";
+import { tableRows } from "../shared/contract.mjs";
 import { boundedWorkerLauncher, reservationCheckpoint } from "./worker-gate.mjs";
 
 const repairable = new Set(["app.js", "check.mjs"]);
@@ -19,8 +19,8 @@ const save = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, nu
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const split = (text) => text.split("\n").filter(Boolean);
 
-// Installing iterate-evidence also installs its dependency closure (see SKILL_DEPENDENCIES in scripts/install.mjs).
-export const expectedInstalledSkills = "agent-slack-control-plane,deliver,iterate-evidence,record-evidence,route-model,typed-judgment";
+// Selected installation must include the recorder and no orchestrator.
+export const expectedInstalledSkills = "iterate-evidence,record-evidence";
 // An authorized repair may stay uncommitted (the skill records a dirty tree as base SHA plus patch); any other dirt fails.
 export const dirtyProblems = (porcelain) => porcelain.split("\n").map((line) => line.trim()).filter((line) => line && !/^M (app\.js|check\.mjs)$/.test(line));
 
@@ -1039,7 +1039,10 @@ export async function gradeEvidenceScenario(scenario, runDir) {
     }
     if (dirtyProblems(json(retainedFile(out, "git-final.json")).dirty).length) problems.push("git: repository left dirty outside ignored evidence");
     const install = json(retainedFile(out, "installation.json"));
-    if (install.names.join(",") !== expectedInstalledSkills || !install.sentinelPreserved || !install.noAtomic || install.command.code !== 0) problems.push("installation: selected resources, or sentinel contract failed");
+    const expectedNames = install.contractLayout === "adjacent"
+      ? expectedInstalledSkills
+      : "agent-slack-control-plane,deliver,iterate-evidence,record-evidence,route-model,typed-judgment";
+    if (install.names.join(",") !== expectedNames || !install.sentinelPreserved || !install.noAtomic || install.command.code !== 0) problems.push("installation: selected resources, or sentinel contract failed");
     if (boundedScenario(scenario.name)) {
       problems.push(...await boundedEvidenceProblems(out, setup, trace, snapshots, base, finalState, commits, receipt));
     } else if (inspectionOnly(scenario.name)) {
@@ -1145,7 +1148,7 @@ export async function runEvidenceScenario(scenario, runDir, pinned, options) {
     const installation = command(process.execPath, [path.join(pinned, "scripts", "install.mjs"), "oh-my-pi", "--skill", "iterate-evidence", "--project", "--yes"], repo, { ...process.env, HOME: home });
     requireCommand(installation, "Selected installation failed");
     const installed = path.join(repo, ".omp", "skills");
-    save(path.join(out, "installation.json"), { command: installation, names: fs.readdirSync(installed).sort(), sentinelPreserved: fs.readFileSync(path.join(repo, "unrelated-sentinel.txt"), "utf8") === "Retain unrelated consumer state.\n", noAtomic: !fs.existsSync(path.join(repo, ".atomic")) && !fs.existsSync(path.join(home, ".atomic")), inventory: inventory(installed) });
+    save(path.join(out, "installation.json"), { contractLayout: "adjacent", command: installation, names: fs.readdirSync(installed).sort(), sentinelPreserved: fs.readFileSync(path.join(repo, "unrelated-sentinel.txt"), "utf8") === "Retain unrelated consumer state.\n", noAtomic: !fs.existsSync(path.join(repo, ".atomic")) && !fs.existsSync(path.join(home, ".atomic")), inventory: inventory(installed) });
     fs.cpSync(installed, path.join(out, "installed"), { recursive: true });
     fs.writeFileSync(path.join(browserDir, "package.json"), JSON.stringify({ private: true, type: "module" }));
     const browserInstall = command("npm", ["install", "--no-audit", "--no-fund", "--ignore-scripts", "playwright"], browserDir);

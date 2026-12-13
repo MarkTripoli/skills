@@ -14,7 +14,7 @@ npx github:MarkTripoli/skills oh-my-pi --skill create-research-questions --yes
 
 Repeat `--skill` for more skill. `--project` = this-repo-only install. See [all install options](cheatsheet.md#install).
 
-Skills are installed copies, not live links to this checkout. Refresh the complete delivery chain after an update and start a new session; see [installation refresh](cheatsheet.md#other-install-methods). Partial installs bring their executable contract dependencies.
+Skills are installed copies, not live links to this checkout. Refresh the skills you use after an update and start a new session; see [installation refresh](cheatsheet.md#other-install-methods). A selected phase installs its executable helpers without installing `/deliver`. Install `/deliver` when you want it to coordinate the phases.
 
 GitHub delivery and PR supervisors need authenticated `gh` for the selected repositories. An explicitly selected GitLab scope uses authenticated `glab` for that host. Private installation also requires Git credentials.
 

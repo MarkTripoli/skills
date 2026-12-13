@@ -107,6 +107,8 @@ Auto tool decisions do not advance manual phase handoffs. Profile `routing: auto
 
 ## Manual phases
 
+Install or run an individual phase without `/deliver`. The selected skill ships with its own executable helpers; an existing task still follows its recorded evidence and publication requirements.
+
 ```text
 /create-research-questions
 /create-research @01-research-questions-example.md

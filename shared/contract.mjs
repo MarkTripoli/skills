@@ -4,10 +4,8 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const shared = async name => import(fs.existsSync(path.join(here, 'references', name)) ? path.join(here, 'references', name) : path.join(here, '../../../shared', name));
-const { readArtifactIndex, indexFileExists, observeArtifacts, validateArtifactSemantics, validateReviewOutcome, sourceRevision, semanticSeries, reserveArtifactIteration, recordArtifact } = await shared('task-artifacts.mjs');
-const { captureDestination, validateRecordedText } = await shared('publication-proof.mjs');
+import { readArtifactIndex, indexFileExists, observeArtifacts, validateArtifactSemantics, validateReviewOutcome, sourceRevision, semanticSeries, reserveArtifactIteration, recordArtifact } from './task-artifacts.mjs';
+import { captureDestination, validateRecordedText } from './publication-proof.mjs';
 
 const uiKinds = new Set(['web', 'ios', 'android']);
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');

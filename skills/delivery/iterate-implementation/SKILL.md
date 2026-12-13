@@ -27,7 +27,7 @@ After steps 1 and 2, pick the mode:
 - Read the plan file when it exists. If no plan exists, read the ticket or task file plus the structure outline, design discussion, PRD/TDD, and research artifacts needed to understand the implemented work.
 - Do not read unrelated artifacts just because they are present. Prefer the files named by the user, the current implementation source artifact, and the minimum companion artifacts needed to make the change correctly.
 
-In evidence-repair mode, reserve the repair once: use the attempt id your assignment names; with no id, run `node <skills-dir>/deliver/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after. A human-requested revision does not reset the repair allowance; record its feedback in the receipt. Capture-only authority is not repair authority.
+In evidence-repair mode, reserve the repair once: use the attempt id your assignment names; with no id, run `node <skill-dir>/references/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after. A human-requested revision does not reset the repair allowance; record its feedback in the receipt. Capture-only authority is not repair authority.
 
 ### 2. Understand the current state
 

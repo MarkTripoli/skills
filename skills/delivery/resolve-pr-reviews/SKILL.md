@@ -27,7 +27,7 @@ Copy this checklist and tick each item:
 
 ## Setup
 
-Locate the original task directory and read task.md when available; do not recreate task files from a hosted PR. Read references/pr_review_template.md, pr_review_pending_answer.md, pr_review_approved_answer.md and pr_review_monitored_answer.md. Select current evidence through index.json; `node <skills-dir>/deliver/contract.mjs status <task-dir>` exposes stale and missing prerequisites. A missing baseline requires authentic capture from a temporary worktree at the base commit, not invented observations.
+Locate the original task directory and read task.md when available; do not recreate task files from a hosted PR. Read references/pr_review_template.md, pr_review_pending_answer.md, pr_review_approved_answer.md and pr_review_monitored_answer.md. Select current evidence through index.json; `node <skill-dir>/references/contract.mjs status <task-dir>` exposes stale and missing prerequisites. A missing baseline requires authentic capture from a temporary worktree at the base commit, not invented observations.
 
 ## Identify target
 

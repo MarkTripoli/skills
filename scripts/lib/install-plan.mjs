@@ -13,18 +13,15 @@ const SKILL_DEPENDENCIES = {
   'route-model': ['typed-judgment'],
   'configure-model-routing': ['route-model'],
   babysit: ['resolve-pr-reviews', 'verify-implementation', 'test-app', 'review-code', 'record-evidence', 'iterate-evidence', 'describe-pr'],
-  deliver: ['route-model', 'record-evidence', 'iterate-evidence', 'agent-slack-control-plane'],
+  deliver: ['route-model', 'implement-plan', 'verify-implementation', 'review-code', 'fix-code-review', 'record-evidence', 'iterate-evidence', 'describe-pr', 'resolve-pr-reviews', 'agent-slack-control-plane'],
   'jev-ui': ['typed-judgment', 'record-evidence'],
-  'record-evidence': ['deliver'],
-  'iterate-evidence': ['record-evidence', 'deliver'],
+  'iterate-evidence': ['record-evidence'],
   'rfc-six-pager': ['technical-writing'],
   'developer-docs': ['technical-writing'],
   'author-skill': ['skill-doctor'],
   'video-iterative-development': ['record-evidence'],
   'video-iterative-orchestration': ['agent-implementation-reviewer', 'extract-figma-visuals', 'feature-conformance', 'land-pr-stack', 'agent-slack-control-plane', 'video-iterative-development'],
-  ...Object.fromEntries(['implement-plan', 'implement-outline', 'iterate-implementation', 'fix-bug', 'reproduce-bug', 'fix-code-review', 'describe-pr'].map(name => [name, ['deliver']])),
-  ...Object.fromEntries(['verify-implementation', 'test-app', 'resolve-pr-reviews'].map(name => [name, ['deliver', 'typed-judgment']])),
-  'review-code': ['deliver', 'typed-judgment'],
+  ...Object.fromEntries(['verify-implementation', 'test-app', 'resolve-pr-reviews', 'review-code'].map(name => [name, ['typed-judgment']])),
 };
 const BINARY = { 'claude-code': 'claude', codex: 'codex', 'oh-my-pi': 'omp', pi: 'pi' };
 

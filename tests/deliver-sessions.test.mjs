@@ -8,7 +8,7 @@ import { frontmatter } from "../evals/lib.mjs";
 import { readRecords, verdictProblems } from "../evals/deliver-grade.mjs";
 import { readSessions, sessionProblems } from "../evals/sessions.mjs";
 import { initTaskArtifacts, reserveArtifactIteration, recordArtifact } from "../shared/task-artifacts.mjs";
-import { parseRecord } from "../skills/delivery/deliver/contract.mjs";
+import { parseRecord } from "../shared/contract.mjs";
 
 // Authentic selected native event fields; runtime systemPrompt fields are omitted.
 // The retained archive is not loaded, mutated or regraded by these regressions.

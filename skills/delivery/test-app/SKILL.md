@@ -11,7 +11,7 @@ Drive the implemented application through a task-derived charter, observe each r
 
 Inputs: `kind` is `web`, `ios`, or `android`; `target` is optional and names what to launch (a URL, an iOS bundle id or `.app` path, an Android package or `.apk`). Read them from the request or supplied stage instructions. Infer a missing `kind` from the repository: a `package.json` with a dev script is `web`, an `.xcodeproj` or `Package.swift` with an app target is `ios`, and a `build.gradle` with an application plugin is `android`. When more than one pattern matches or none does, ask which `kind` to test.
 
-For a delivery task, save the output of `node <skills-dir>/deliver/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skills-dir>/deliver/contract.mjs status <task-dir>` reports currency; optional for manual work.
+For a delivery task, save the output of `node <skill-dir>/references/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skill-dir>/references/contract.mjs status <task-dir>` reports currency; optional for manual work.
 
 Requirements: `web` runs without `agent-browser` need Playwright, installed outside the repository as launch_web.md says; `ios` and `android` runs need Maestro, or `idb` or `adb`.
 

@@ -48,7 +48,14 @@ export const TASK_ARTIFACT_DISTRIBUTION = Object.freeze({
   runtime: Object.freeze({ mode: 'adjacent-helper', required: false }),
   portable: Object.freeze({ mode: 'adjacent-helper', required: false }),
 });
-export const ADJACENT_HELPERS = Object.freeze(["task-artifacts.mjs", "task-root.mjs", "publication-proof.mjs", "publication-proof-policy.mjs"]);
+const BASE_HELPERS = Object.freeze(["task-artifacts.mjs", "task-root.mjs", "publication-proof.mjs", "publication-proof-policy.mjs"]);
+export const ADJACENT_HELPERS = Object.freeze([...BASE_HELPERS, "contract.mjs"]);
+const CONTRACT_CONSUMERS = new Set([
+  "agent-implementation-reviewer", "babysit", "deliver", "describe-pr", "fix-bug", "fix-code-review",
+  "implement-outline", "implement-plan", "iterate-evidence", "iterate-implementation", "record-evidence",
+  "reproduce-bug", "resolve-pr-reviews", "review-code", "test-app", "verify-implementation",
+]);
+export const adjacentHelpers = skillName => CONTRACT_CONSUMERS.has(skillName) ? ADJACENT_HELPERS : BASE_HELPERS;
 
 export function parseAdapter(content, file) {
   const title = /^# (.+)$/m.exec(content)?.[1]?.trim();
@@ -103,7 +110,7 @@ const noDsStore = (src) => { const base = path.basename(src); return base !== ".
 export function copyTaskArtifactHelper(skillTarget) {
   const references = path.join(skillTarget, "references");
   fs.mkdirSync(references, { recursive: true });
-  for (const name of ADJACENT_HELPERS) fs.copyFileSync(path.join(repoRoot, "shared", name), path.join(references, name));
+  for (const name of adjacentHelpers(path.basename(skillTarget))) fs.copyFileSync(path.join(repoRoot, "shared", name), path.join(references, name));
 }
 
 // Returns { skills: [names], workers }. `skillNames` narrows an installer build; omitted builds the collection.

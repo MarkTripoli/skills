@@ -133,11 +133,11 @@ for (const target of ["portable", "oh-my-pi"]) {
     const recorderPath = path.join(skillDir, "record-evidence", "scripts", "evidence.py");
     const recorder = fs.readFileSync(recorderPath);
     const selected = install(options);
-    const required = ["agent-slack-control-plane", "babysit", "describe-pr", "deliver", "iterate-evidence", "record-evidence", "resolve-pr-reviews", "review-code", "route-model", "test-app", "typed-judgment", "verify-implementation"];
+    const required = ["babysit", "describe-pr", "iterate-evidence", "record-evidence", "resolve-pr-reviews", "review-code", "test-app", "typed-judgment", "verify-implementation"];
     assert.deepEqual(fs.readdirSync(skillDir).sort(), [...required, "foreign"].sort());
     const linkedSkills = path.join(cwd, "installed-skills");
     fs.symlinkSync(skillDir, linkedSkills, "dir");
-    const probe = spawnSync(process.execPath, [path.join(linkedSkills, "deliver", "contract.mjs"), "status", taskDir], { cwd, env: { PATH: "" }, encoding: "utf8" });
+    const probe = spawnSync(process.execPath, [path.join(linkedSkills, "babysit", "references", "contract.mjs"), "status", taskDir], { cwd, env: { PATH: "" }, encoding: "utf8" });
     assert.equal(probe.status, 0, probe.stderr);
     assert.ok(probe.stdout.trim(), "installed status CLI must execute through symlinked paths");
     const status = JSON.parse(probe.stdout);
@@ -188,6 +188,9 @@ test("deliver installs its companions without unrelated worker removal", () => {
     const liaison = install({ targets: [target], skillNames: ["deliver"], cwd: home, home, env });
     assert.ok(fs.existsSync(path.join(skillDir, "deliver", "SKILL.md")));
     assert.ok(fs.existsSync(path.join(skillDir, "route-model", "route-model.mjs")));
+    for (const phase of ["implement-plan", "verify-implementation", "review-code", "record-evidence", "iterate-evidence", "describe-pr", "resolve-pr-reviews"]) {
+      assert.ok(fs.existsSync(path.join(skillDir, phase, "SKILL.md")), `deliver can invoke ${phase}`);
+    }
     assert.equal(fs.existsSync(path.join(home, ".atomic")), false);
     const worker = destinations(target, { home, env }).agents;
     if (worker) {
@@ -198,6 +201,26 @@ test("deliver installs its companions without unrelated worker removal", () => {
     assert.ok(fs.existsSync(path.join(skillDir, "agent-implementer", "SKILL.md")));
     if (worker) assert.ok(fs.existsSync(path.join(worker, `agent-implementer.${target === "codex" ? "toml" : "md"}`)));
     uninstall(existing, home);
+  }
+});
+
+test("standalone phases ship an executable checker without installing deliver", () => {
+  const home = tmpdir("standalone-phase-home-");
+  const skillDir = destinations("portable", { home, env }).skills;
+  const phases = [
+    "agent-implementation-reviewer", "describe-pr", "fix-bug", "fix-code-review", "implement-outline",
+    "implement-plan", "iterate-evidence", "iterate-implementation", "record-evidence", "reproduce-bug",
+    "resolve-pr-reviews", "review-code", "test-app", "verify-implementation",
+  ];
+  install({ targets: ["portable"], skillNames: phases, project: false, cwd: home, home, env });
+  assert.equal(fs.existsSync(path.join(skillDir, "deliver")), false);
+  const taskDir = path.join(home, ".agents", "tasks", "existing");
+  put(path.join(taskDir, "task.md"), "---\nslug: existing\nworkflow: oneshot\n---\nExisting behavior.\n");
+  for (const phase of phases) {
+    const helper = path.join(skillDir, phase, "references", "contract.mjs");
+    const probe = spawnSync(process.execPath, [helper, "status", taskDir], { cwd: home, env: { PATH: "" }, encoding: "utf8" });
+    assert.equal(probe.status, 0, `${phase}: ${probe.stderr}`);
+    assert.ok(JSON.parse(probe.stdout).missing.includes("Hosted PR description"), `${phase}: live publication is still gated`);
   }
 });
 

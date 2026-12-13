@@ -23,7 +23,7 @@ Read the owner's request, repository rules and original task's evidence policy t
 Run the installed delivery status helper when that contract is required:
 
 ```sh
-node <skills-dir>/deliver/contract.mjs status <original-task-dir>
+node <skill-dir>/references/contract.mjs status <original-task-dir>
 ```
 
 Use only the phases the applicable requirement needs: `verify-implementation`/`test-app` for requested verification, fresh `review-code` for required independent review, `record-evidence`/`iterate-evidence` for recorded proof, and `describe-pr` for required publication. An explicitly applicable full delivery contract retains its complete chain. Recordings use authentic current bytes, the original baseline policy and required source-bound seal/inspection; publication preserves the description and distinct evidence-comment links. Keep required receipts current after repairs and read back hosted results. Do not invent an inaccessible original task, baseline, seal or success.

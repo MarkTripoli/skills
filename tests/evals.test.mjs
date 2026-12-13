@@ -1370,7 +1370,7 @@ test("evidence grader accepts only authorized dirty repairs and the dependency c
   assert.deepEqual(dirtyProblems(" M app.js\n M check.mjs"), []);
   assert.deepEqual(dirtyProblems(""), []);
   assert.deepEqual(dirtyProblems(" M app.js\n M server.mjs\n?? stray.txt"), ["M server.mjs", "?? stray.txt"]);
-  assert.equal(expectedInstalledSkills, "agent-slack-control-plane,deliver,iterate-evidence,record-evidence,route-model,typed-judgment");
+  assert.equal(expectedInstalledSkills, "iterate-evidence,record-evidence");
 });
 
 test("deliver-plan-gate counts a granted approval even when its reason says request, never a pending one", async () => {

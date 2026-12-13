@@ -23,7 +23,7 @@ At `final`, first read complete installed `review-code/SKILL.md` or `verify-impl
 2. **Compare.** Run `git status --short --branch`, `git diff --name-status <range>` and `git diff <range>`. Read behavior-relevant changes; classify planned work, deviations, additions and gaps.
 3. **Run checks yourself.** Run Automated Verification and the narrowest regression check; record every command's actual exit, never builder claims. At `plan`, inspect read-only (`git diff --stat`); cite retained baseline failures without rerunning the known failing pre-build suite. Every failed current command blocks approval, even expected failures; retain it in Checks with an evidenced blocker. Run source-mutating formatters/generators in scratch worktrees or restore tracked files before recording.
 4. **Judge.** Each acceptance criterion is met, unmet or unproven, with evidence.
-5. **Validate.** After writing the record, run `node <skills-dir>/deliver/contract.mjs review <task-dir> <record>` and fix format errors until it passes. Never edit `reviewed_commit` or `revision` to pass, or write a placeholder when `contract.mjs` is missing (stop and say so); on a HEAD or revision failure, restore only files your checks rewrote, then review again.
+5. **Validate.** After writing the record, run `node <skill-dir>/references/contract.mjs review <task-dir> <record>` and fix format errors until it passes. Never edit `reviewed_commit` or `revision` to pass, or write a placeholder when `contract.mjs` is missing (stop and say so); on a HEAD or revision failure, restore only files your checks rewrote, then review again.
 
 ## Findings
 

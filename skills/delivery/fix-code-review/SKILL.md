@@ -13,9 +13,9 @@ Repair the reviewed change, verify, and send through another code review before 
 
 Locate the task and read `task.md`, creating it from the request when absent. Resolve explicit `@file`, otherwise current `review.code` with `findings` or `blocked`. Read it completely, then `references/code_review_fixes_template.md` and `references/code_review_fixes_answer.md`.
 
-When the latest evidence inspection failed, reserve the repair: use the attempt id your assignment names and do not reserve again; with no id, call `node <skills-dir>/deliver/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after.
+When the latest evidence inspection failed, reserve the repair: use the attempt id your assignment names and do not reserve again; with no id, call `node <skill-dir>/references/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after.
 
-For a delivery task, save the output of `node <skills-dir>/deliver/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skills-dir>/deliver/contract.mjs status <task-dir>` reports currency; optional for manual work.
+For a delivery task, save the output of `node <skill-dir>/references/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skill-dir>/references/contract.mjs status <task-dir>` reports currency; optional for manual work.
 
 ## Validate
 

@@ -9,7 +9,7 @@ Read the [writing guide](https://github.com/MarkTripoli/skills/blob/main/shared/
 
 Turn a bug report into a reproduction that fails today, then record the cause and a fix plan short enough for one session. The reproduction artifact is the only plan a `bugfix` task has; nothing in the product is edited until it exists.
 
-For a delivery task, save the output of `node <skills-dir>/deliver/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skills-dir>/deliver/contract.mjs status <task-dir>` reports currency; optional for manual work.
+For a delivery task, save the output of `node <skill-dir>/references/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skill-dir>/references/contract.mjs status <task-dir>` reports currency; optional for manual work.
 
 ## Steps
 

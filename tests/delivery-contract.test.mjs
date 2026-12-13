@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { initTaskArtifacts, reserveArtifactIteration, recordArtifact, readArtifactIndex, semanticSeries, writeArtifactIndex } from '../shared/task-artifacts.mjs';
-import { sourceRevision, readDeliveryArtifacts, parseRecord, checkReview, nextReview, reviewRoundLimit, deliveryStatus, saveEvidencePolicy, sealEvidence, sealInspection, beginRepair, completeRepair } from '../skills/delivery/deliver/contract.mjs';
+import { sourceRevision, readDeliveryArtifacts, parseRecord, checkReview, nextReview, reviewRoundLimit, deliveryStatus, saveEvidencePolicy, sealEvidence, sealInspection, beginRepair, completeRepair } from '../shared/contract.mjs';
 
 function fixture(t, indexed = true) {
   const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'delivery-contract-')));
@@ -168,7 +168,7 @@ test('plan successors preserve prior valid blockers and cannot restart checkpoin
 
 test('phase CLI records only the approved phase and resumes through successor plan review', t => {
   const f = fixture(t);
-  const cli = path.resolve('skills/delivery/deliver/contract.mjs');
+  const cli = path.resolve('shared/contract.mjs');
   const command = (...args) => JSON.parse(execFileSync(process.execPath, [cli, ...args], { cwd: f.repo, encoding: 'utf8' }));
   const plan = f.artifact('plan', null, '# Plan\n\n## Phase 1: First output\n\n### Verify\n\n- [ ] `node cli.mjs` reports new value.\n\n## Phase 2: Next output\n\n#### Automated Verification:\n\n- [ ] Check the next output.\n\n## Progress\n\nNone.');
   const record = readArtifactIndex(f.taskDir).artifactSeries['planning.plan'].iterations[0];
@@ -206,7 +206,7 @@ test('phase CLI records only the approved phase and resumes through successor pl
 test('four committed CLI phases resume beyond three approvals while later blocking repairs stay bounded', t => {
   const f = fixture(t);
   fs.appendFileSync(path.join(f.taskDir, 'task.md'), '\n## Decisions\n\n- Owner: review-round-limit: 3.\n');
-  const cli = path.resolve('skills/delivery/deliver/contract.mjs');
+  const cli = path.resolve('shared/contract.mjs');
   const command = (...args) => JSON.parse(execFileSync(process.execPath, [cli, ...args], { cwd: f.repo, encoding: 'utf8' }));
   let plan = f.artifact('plan', null, '# Plan\n\n' + [1, 2, 3, 4].map(n => `## Phase ${n}: Output ${n}\n\n### Verify\n\n- [ ] \`node cli.mjs\` reports phase ${n}.\n`).join('\n') + '\n## Progress\n\nNone.');
   const binding = () => {

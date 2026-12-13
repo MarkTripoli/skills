@@ -17,6 +17,8 @@
 
 `/deliver <task-dir>` resumes from `task.md`, the plan's `## Progress` and `contract.mjs status`. Reviewers write records checked by `contract.mjs review` (commit is HEAD, tracked files unchanged, status matches findings, blocking findings cite evidence, blocking ids shrink between rounds). Without subagents the orchestrator builds inline and prints a fresh-session handoff for each review.
 
+Run the phase skills independently or let `/deliver` call them in order. The installer ships the same shared task checker beside each phase that needs it. `/deliver` owns sequencing and gate decisions; invoking a phase directly does not bypass requirements already recorded for a task.
+
 `/deliver` picks the workflow from the request and the [size check](../shared/SLICING.md). Skills: `skills/delivery/<name>/`. Portable `route-model` skill owns candidate validation + JEV model pick, all harnesses.
 
 When unattended work is requested or a prompt appears, `/deliver` runs a **tool-approval preflight** in the invoking harness. It reports the live no-prompt/auto mode when the host exposes it; when the active mode cannot be verified, it warns and gives the harness-specific check and opt-in launch command. It never reads a config file as proof of the active session or changes permissions. See [the quick-start checks](../docs/cheatsheet.md#tool-approval-preflight) and the [tool approvals](../skills/delivery/deliver/references/tool_approval.md).
@@ -46,7 +48,7 @@ The final recording proves the current implementation and is inspected against t
 Use the installed contract, not a worker's closing paragraph, to inspect what is left:
 
 ```sh
-node <skills-dir>/deliver/contract.mjs status <task-directory>
+node <skill-dir>/references/contract.mjs status <task-directory>
 ```
 
 `status` reports each artifact type's digest-validated current semantic file, status, revision and currency, per-file problems, and what publication still lacks. It is read-only and never refuses a phase.

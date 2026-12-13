@@ -33,7 +33,7 @@ Read the selected outline completely. Work from the implementation overview, sha
 
 The current phase is the first phase whose checkboxes are not all checked. The receipt you write at the end of the phase is the review artifact for that phase; the newest existing artifact of type `implementation` is its predecessor. When artifacts disagree, the structure outline wins; mention the conflict.
 
-When the task's evidence policy needs a baseline and none is sealed, run `/record-evidence --baseline`; once implementation has begun it captures from a temporary `git worktree add <tmp> <base-sha>`. It never blocks dispatching an implementer. Give the outline implementer the policy and baseline paths when they exist. `node <skills-dir>/deliver/contract.mjs status <task-dir>` prints artifact currency and what publication lacks; optional for manual work.
+When the task's evidence policy needs a baseline and none is sealed, run `/record-evidence --baseline`; once implementation has begun it captures from a temporary `git worktree add <tmp> <base-sha>`. It never blocks dispatching an implementer. Give the outline implementer the policy and baseline paths when they exist. `node <skill-dir>/references/contract.mjs status <task-dir>` prints artifact currency and what publication lacks; optional for manual work.
 
 ### 2. Start the outline implementer
 

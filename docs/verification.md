@@ -40,7 +40,7 @@ The shared delivery contract preserves any owner-set evidence-repair cap across 
 
 Passing repository checks does not satisfy the recorded-behavior gate. Prepare the evidence policy early and capture existing UI behavior, from a temporary worktree at the base commit if implementation has begun. After verification and review, record the current result, inspect the capture against every required target, and compose the authentic `BEFORE`/`AFTER` sessions where required. Net-new behavior uses current-state proof; non-UI work uses captured commands, probes or agent transcripts.
 
-`deliver/contract.mjs` seals and reads evidence. A passed Markdown receipt alone is not sealed evidence: its binding must match the current revision and actual nonempty captures, include the required comparison and inspected targets, and bind the hosted bytes to the local capture (or record `unverified` with a reason). `status` lists what publication still lacks; the final reviewer judges it. The workflow reference documents [status](../workflows/delivery.md#executable-delivery-status).
+`shared/contract.mjs` seals and reads evidence. A passed Markdown receipt alone is not sealed evidence: its binding must match the current revision and actual nonempty captures, include the required comparison and inspected targets, and bind the hosted bytes to the local capture (or record `unverified` with a reason). `status` lists what publication still lacks; the final reviewer judges it. The workflow reference documents [status](../workflows/delivery.md#executable-delivery-status).
 
 ## Blocked versus failed
 

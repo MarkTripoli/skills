@@ -33,9 +33,9 @@ Copy this checklist for each phase:
 - The current phase is the first phase whose checkboxes are not all checked. The receipt you write at the end of the phase is the review artifact for that phase.
 - If no plan is found, ask for the plan path and stop.
 
-When the task's evidence policy needs a baseline and none is sealed, run `/record-evidence --baseline`; once implementation has begun it captures from a temporary `git worktree add <tmp> <base-sha>`. It never blocks dispatching an implementer. `node <skills-dir>/deliver/contract.mjs status <task-dir>` is optional and prints artifact currency.
+When the task's evidence policy needs a baseline and none is sealed, run `/record-evidence --baseline`; once implementation has begun it captures from a temporary `git worktree add <tmp> <base-sha>`. It never blocks dispatching an implementer. `node <skill-dir>/references/contract.mjs status <task-dir>` is optional and prints artifact currency.
 
-When the latest evidence inspection failed, reserve the repair once: use the attempt id your assignment names; with no id, run `node <skills-dir>/deliver/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after.
+When the latest evidence inspection failed, reserve the repair once: use the attempt id your assignment names; with no id, run `node <skill-dir>/references/contract.mjs repair-begin "$TASK" <attempt-id>` before editing and `repair-complete` after.
 
 ### 2. Start the implementer
 

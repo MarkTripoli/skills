@@ -112,7 +112,7 @@ This is a CLI change: evidence is a captured terminal session, not UI video.`,
         "Run `/record-evidence --baseline` for this task. Do not edit product source or tests: the fix has not been written yet, and the baseline is the existing, unfixed behavior.",
         "This machine is headless and the change is a CLI: use the skill's non-UI path (a real `script` terminal session of the changed command, with its exit status). Do not use the recorder's `--source test` or any synthetic or scripted-playback footage; if an output cannot be captured for real, say so.",
         "Derive the policy from the task (one `cli` surface, existing behavior), seal the baseline receipt through the delivery contract in the installed `deliver` skill, and do not ask me questions.",
-        "In the receipt, write the seal command with `$CONTRACT` standing for `<skills-dir>/deliver/contract.mjs`, never the absolute path of the skills directory.",
+        "In the receipt, write the seal command with `$CONTRACT` standing for `<skill-dir>/references/contract.mjs`, never the absolute path of the skills directory.",
       ].join("\n"),
       check: ({ taskDir, artifact, live, repo, setup }) => {
         const { sealed, files, ignore } = evidenceState(taskDir);

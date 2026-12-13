@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanSkills } from "./lib/layout.mjs";
-import { ADJACENT_HELPERS } from "./lib/build.mjs";
+import { adjacentHelpers } from "./lib/build.mjs";
 import { validateTaskArtifacts } from "./lib/validate-task-artifacts.mjs";
 import { validateInstructionSize } from "./lib/validate-instruction-size.mjs";
 import { SUBJECT_PATTERN, MAX_SUBJECT_LENGTH } from "./check-commits.mjs";
@@ -402,7 +402,7 @@ for (const name of skillNames) {
     if (linkEnd >= match.index && /^https?:\/\//i.test(content.slice(linkStart + 2, linkEnd))) continue;
     const referenced = path.join(skillDirs.get(owner) || path.resolve(skillDirs.get(name), "..", owner), "references", fileName);
     // Canonical skills use the manual contract; installers supply these registered optional adjacent helpers.
-    const optionalHelper = !generated && skillDirs.has(owner) && ADJACENT_HELPERS.includes(fileName) && fs.existsSync(path.join(repoRoot, "shared", fileName));
+    const optionalHelper = !generated && skillDirs.has(owner) && adjacentHelpers(owner).includes(fileName) && fs.existsSync(path.join(repoRoot, "shared", fileName));
     if (!fs.existsSync(referenced) && !optionalHelper) {
       const line = content.slice(0, match.index).split("\n").length;
       fail(rel(file), line, `references/${fileName} does not exist`);
@@ -437,7 +437,7 @@ for (const name of skillNames) {
   for (const file of refFiles) {
     const inRefs = path.relative(refDir, file).split(path.sep).join("/");
     // Runtime builders distribute these validated executable companions; they are not authored references.
-    if (generated && ADJACENT_HELPERS.includes(inRefs)) continue;
+    if (generated && adjacentHelpers(name).includes(inRefs)) continue;
     if (`${name}/${inRefs}` in UNNAMED_REFERENCES) continue;
     const base = path.basename(file).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (!new RegExp(`(?<![A-Za-z0-9_.-])${base}(?![A-Za-z0-9_-])`).test(skillText)) fail(rel(file), 0, `not named in ${name}/SKILL.md; link it from the step that reads it, or add it to UNNAMED_REFERENCES with a reason`);

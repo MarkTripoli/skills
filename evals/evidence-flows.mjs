@@ -1,5 +1,5 @@
 import { section } from "./lib.mjs";
-import { tableRows } from "../skills/delivery/deliver/contract.mjs";
+import { tableRows } from "../shared/contract.mjs";
 
 // Strip parenthetical/bracketed annotations, surrounding quotes/backticks, trailing
 // punctuation, and collapse whitespace; lowercases for uniform comparison.

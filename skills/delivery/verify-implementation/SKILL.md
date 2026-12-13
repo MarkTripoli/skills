@@ -11,7 +11,7 @@ The implementation artifacts say what was checked; this phase checks it. A sessi
 
 One rule shapes every step: a receipt, a summary, a ticked checkbox, or a sentence that says a check passed is a claim. Evidence is a command this session ran with its output recorded, or an observation this session made. Claims are the list of what to re-run; they are never results.
 
-For a delivery task, save the output of `node <skills-dir>/deliver/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skills-dir>/deliver/contract.mjs status <task-dir>` reports currency; optional for manual work.
+For a delivery task, save the output of `node <skill-dir>/references/contract.mjs revision <task-dir>` as `revision`, never a git hash, record the policy and baseline paths, and report the evidence still missing. A source change makes earlier verification, review, recording and inspection historical. `node <skill-dir>/references/contract.mjs status <task-dir>` reports currency; optional for manual work.
 
 Copy this list and tick it as you go:
 
@@ -53,7 +53,7 @@ Copy this list and tick it as you go:
    - `blocked`: a check could not run for a reason outside the change: a toolchain or runtime is missing, dependency installation needs a credential, a service the tests need is unreachable. A build or test that fails because of the code is `fail`, never `blocked`. List each missing prerequisite under `## Missing`,
      exact enough that someone can supply it, each with the unblock check that would show it is present; items that could run are still graded and recorded.
 
-9. **Save the artifact.** Write `<task-root>/<slug>/artifacts/review/verification/<NNNN>.md` from the template, allocating a new immutable iteration for every round or rerun; earlier files and records stay unchanged. Frontmatter includes `task`, `type: verification`, `summary`, `status`, `revision` (the source
+9. **Save the artifact.** Use the indexed `review.verification` series. In a legacy task without `index.json`, save the next numbered verification file directly beside `task.md`. Keep earlier records unchanged. Frontmatter includes `task`, `type: verification`, `summary`, `status`, `revision` (the source
    fingerprint), `checkpoint: final`, `reviewed_commit` (HEAD), `reviewer_model` (observed, or `unobserved: <requested>`) and `round` (`contract.mjs review` checks them; passed is approve, failed is changes), and merge `target`. Fill Run with claimed/unclaimed acceptance counts and retain every `C`, `T`, and `A` row
    with observed output, verdict, confidence, and severity. Empty Findings/Missing read `None.`. Human Review names the table and findings; Verify lists every `C` command and every failed, untested, or hand-decided item; Known limits retains actual untested scope, missing helpers, dirty source, and absent checks.
 

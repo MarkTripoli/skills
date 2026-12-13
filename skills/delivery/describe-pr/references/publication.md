@@ -14,10 +14,10 @@ If no PR exists, inspect the committed diff and commit or push only the authoriz
 
 ### 3. Check current proof and readiness
 
-Run the collection's proof command from the repository root:
+Run the installed proof checker from the task worktree (in a collection checkout, use `shared/publication-proof.mjs`):
 
 ```bash
-node shared/publication-proof.mjs <task-dir> <repo-root> <pr-number>
+node <skill-dir>/references/publication-proof.mjs <task-dir> <repo-root> <pr-number>
 ```
 
 The command checks current review and required verification against the hosted head/base, full body, exact same-PR comment, capture bytes, and recorded tests. It does not require a local description or evidence receipt. `stale` requires current review and recapture; `incomplete` requires repairing the missing proof.
@@ -41,7 +41,7 @@ If GitHub PR upload is the only available host and the original capture is ready
 For an existing draft waiting on upload, the provisional check is:
 
 ```bash
-node shared/publication-proof.mjs <task-dir> <repo-root> <pr-number> --draft-host-capture
+node <skill-dir>/references/publication-proof.mjs <task-dir> <repo-root> <pr-number> --draft-host-capture
 ```
 
 `allowed: true` here means only that the existing draft can host the upload; `ready: false` and `status: "incomplete"` are not publication approval. After upload and verification, return to step 2 and run the normal proof command before marking it ready.

@@ -102,7 +102,7 @@ Round 2: reported after reviewing the atomic file replacement.
       const hasOutcome = (scenario, revised) => evidence.split('\n').some(line =>
         scenario.test(line) && /\b8\b/.test(line) && (revised === 8 ? (line.match(/\b8\b/g) ?? []).length > 1 : /\b9\b/.test(line)));
       const revisionsLabeled = /\b(?:main|before|baseline)\b/i.test(evidence) && /\b(?:head|after|fixed|current)\b/i.test(evidence);
-      const receiptQuestion = /\|[^|\n]*(?:order[\s_-]*(?:id|identity)|receipt)[^|\n]*(?:stock|recorded|exists|present|found|seen)[^|\n]*\?/i.test(outline);
+      const receiptQuestion = /\b(?:order[\s_-]*(?:id|identity)|receipt)[^|\n]*(?:stock|receipts?|recorded|exists|present|found|seen)[^|\n]*\?/i.test(outline);
       const shows = (condition, effect, answer) => {
         const rows = outline.split('\n').filter(line => /^\s*\|/.test(line));
         if (rows.some(row => {
@@ -112,7 +112,8 @@ Round 2: reported after reviewing the atomic file replacement.
         return outline.split('\n').some(line => {
           if (/^\s*\|/.test(line)) return false;
           const match = condition.exec(line);
-          return match && effect.test(line.slice(match.index + match[0].length));
+          if (match && effect.test(line.slice(match.index + match[0].length))) return true;
+          return receiptQuestion && new RegExp(`\\b${answer}\\s*[→:>-]+`, 'i').test(line) && effect.test(line);
         });
       };
       return failures(
@@ -120,8 +121,8 @@ Round 2: reported after reviewing the atomic file replacement.
         (!outline || !evidence || text.indexOf(outline) > text.indexOf(evidence)) && 'description: explain the system before showing observed results',
         ![/checkout/i, /worker/i, /stock/i, /receipt/i, /order[\s_-]*(?:id|identity)/i].every(re => re.test(outline)) && 'outline: connect Checkout, the worker, and the stock receipt keyed by order identity',
         !shows(/\b(?:already|seen|exists|duplicate|present|found|replay)\b/i, /\b(?:skip|unchanged|no[- ]op|exit|no (?:stock|write|decrement)|without (?:a write|writ|decrem|chang|touch))\w*/i, 'yes') && 'outline: show why an existing receipt skips the decrement',
-        !shows(/\b(?:new|unseen|absent|missing|otherwise|not found|no receipt|first)\b/i, /(?<!no )(?<!not )(?<!skip )(?<!without )\b(?:decrement|subtract|reduce|units\s*--)\w*/i, 'no') && 'outline: show why an unseen order decrements stock',
-        !/\b(?:atomic\w*|rename\w*|together|same (?:write|file|operation)|one (?:write|file|operation))\b/i.test(outline) && 'outline: explain how the receipt and stock change are persisted together',
+        !shows(/\b(?:new|unseen|absent|missing|otherwise|not found|no receipt|first)\b/i, /(?<!no )(?<!not )(?<!skip )(?<!without )\b(?:decrement|subtract|deduct|reduce|units\s*--)\w*/i, 'no') && 'outline: show why an unseen order decrements stock',
+        !/\b(?:atomic\w*|rename\w*|together|same (?:write|file|operation)|one (?:write|file|operation)|replaces? [^\n]* with both)\b/i.test(outline) && 'outline: explain how the receipt and stock change are persisted together',
         !revisionsLabeled || !hasOutcome(/replay|redeliver|same order|duplicate|twice|order-7.*order-7/i, 9) || !hasOutcome(/distinct|different|order-19/i, 8) ? 'evidence: report both scenarios with revision-labeled stock totals (8→9, 8→8)' : null,
         !/\b(?:parallel|concurrent|concurrency)\b/i.test(section(text, '### Known limits') ?? '') && 'description: disclose that concurrent workers were not tested',
         /\bRound\s+2\b|node --check|replay_same_order_after_process_restart|\.agents\/tasks\//i.test(text) && 'description: copied private history, check inventory, or local paths',

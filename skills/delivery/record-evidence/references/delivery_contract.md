@@ -1,8 +1,8 @@
 # Evidence commands
 
-`deliver/contract.mjs` keeps evidence honest: nonempty captures, playable video, checksums, no synthetic fixtures, receipts bound to a commit. It does not gate phases. Missing Node is a visible blocker.
+`shared/contract.mjs` keeps evidence honest: nonempty captures, playable video, checksums, no synthetic fixtures, receipts bound to a commit. It does not gate phases. Missing Node is a visible blocker.
 
-Set `CONTRACT` to `<skills-dir>/deliver/contract.mjs` and `TASK` to the absolute task directory; run from the task worktree. Receipt paths stay inside the task directory and select current indexed records. Capture/attachment/sample paths are absolute external scratch paths outside the task root, with symlinks rejected. Invalid indexes never fall back to scans.
+Set `CONTRACT` to `<skill-dir>/references/contract.mjs` and `TASK` to the absolute task directory; run from the task worktree. Receipt paths stay inside the task directory and select current indexed records. Capture/attachment/sample paths are absolute external scratch paths outside the task root, with symlinks rejected. Invalid indexes never fall back to scans.
 
 ```bash
 node "$CONTRACT" revision "$TASK"     # source fingerprint

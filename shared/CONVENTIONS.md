@@ -4,7 +4,7 @@ Conventions apply to every skill.
 
 ## Portable skills
 
-Every skill runs standalone in Claude Code, Codex, Oh My Pi, Pi, or a portable install. Runtime adapters supply invocation and worker mechanics, not a separate delivery process. Without worker support, perform the role inline after reading its skill. No phase requires a sibling helper.
+Skills run independently; `/deliver` coordinates them. Existing task gates still apply. Without workers, follow their skills inline. `<skill-dir>` holds `SKILL.md`. Use its `references/contract.mjs`, or the collection's `shared/contract.mjs` in a checkout or Claude plugin.
 
 ## Task directory
 

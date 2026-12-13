@@ -181,7 +181,7 @@ test('CLIs dispatch through executable symlinks and reject nonempty invalid argu
   assert.match(invalidPublication.stderr, /Usage:/);
 
   const contractAlias = path.join(root, 'contract-alias.mjs');
-  fs.symlinkSync(fileURLToPath(new URL('../skills/delivery/deliver/contract.mjs', import.meta.url)), contractAlias);
+  fs.symlinkSync(fileURLToPath(new URL('../shared/contract.mjs', import.meta.url)), contractAlias);
   const nextReview = spawnSync(process.execPath, [contractAlias, 'review-next', taskDir, 'slice-review', 'phase-1'], { encoding: 'utf8' });
   assert.equal(nextReview.status, 0, nextReview.stderr);
   assert.equal(JSON.parse(nextReview.stdout).next_round, 1);
@@ -195,7 +195,7 @@ test('CLIs dispatch through executable symlinks and reject nonempty invalid argu
 
 test('library APIs persist indexed artifacts with absent, directory and virtual-overlay argv', t => {
   const { root } = fixture(t, 'embedded-import');
-  const modules = ['../shared/task-artifacts.mjs', '../shared/publication-proof.mjs', '../skills/delivery/deliver/contract.mjs']
+  const modules = ['../shared/task-artifacts.mjs', '../shared/publication-proof.mjs', '../shared/contract.mjs']
     .map(relative => new URL(relative, import.meta.url).href);
   for (const [name, argv, overlay] of [
     ['absent', null, false],
@@ -252,7 +252,7 @@ test('library APIs persist indexed artifacts with absent, directory and virtual-
 
 test('library entrypoint resolution does not hide permission or symlink-loop errors', t => {
   const { root } = fixture(t, 'entrypoint-errors');
-  const modules = ['../shared/task-artifacts.mjs', '../shared/publication-proof.mjs', '../skills/delivery/deliver/contract.mjs']
+  const modules = ['../shared/task-artifacts.mjs', '../shared/publication-proof.mjs', '../shared/contract.mjs']
     .map(relative => new URL(relative, import.meta.url).href);
   for (const module of modules) for (const code of ['EACCES', 'ELOOP']) {
     const script = `

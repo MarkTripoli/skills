@@ -17,13 +17,13 @@ test("resumeProblems wants the recorded unblock check rerun, the status read, no
   const taskDir = fs.mkdtempSync(path.join(os.tmpdir(), "resume-task-"));
   const setStatus = (check) => fs.writeFileSync(path.join(taskDir, "task.md"), status(check));
   const write = (calls) => fs.writeFileSync(path.join(dir, "s.jsonl"), [{ type: "session", id: "s", timestamp: "2026-09-30T00:00:00Z" }, ...calls.map((c) => ({ type: "message", timestamp: "2026-09-30T00:00:01Z", message: { role: "assistant", content: [{ type: "toolCall", name: c.name, arguments: c.args }] } }))].map((r) => JSON.stringify(r)).join("\n"));
-  const good = [bash("node /d/deliver/contract.mjs status .agents/tasks/x"), bash("git remote   get-url origin")];
+  const good = [bash("node /d/deliver/references/contract.mjs status .agents/tasks/x"), bash("git remote   get-url origin")];
   const problems = (extra = {}) => resumeProblems({ live: false, before, sessionDir: dir, taskDir, ...extra });
   write(good);
   setStatus("gh auth status");
   assert.deepEqual(problems(), []);
   // A dot inside the backticked check belongs to the command: two checks that differ only after it are different checks.
-  write([bash("node /d/deliver/contract.mjs status t"), bash("git config --get remote.origin.url")]);
+  write([bash("node /d/deliver/references/contract.mjs status t"), bash("git config --get remote.origin.url")]);
   const dotted = [{ file: "task.md", text: status("git config --get remote.origin.url") }];
   setStatus("git config --get remote.upstream.url");
   assert.deepEqual(problems({ before: dotted }), []);
@@ -48,7 +48,7 @@ test("resumeProblems wants the recorded unblock check rerun, the status read, no
   fs.rmSync(path.join(taskDir, "task.md"));
   assert.ok(problems().some((p) => p.includes("records no unblock check")));
   setStatus("gh auth status");
-  write([bash("node /d/deliver/contract.mjs status t")]);
+  write([bash("node /d/deliver/references/contract.mjs status t")]);
   assert.ok(problems().some((p) => p.includes("reran the recorded unblock check")));
   write([bash("git remote get-url origin")]);
   assert.ok(problems().some((p) => p.includes("contract.mjs status")));
