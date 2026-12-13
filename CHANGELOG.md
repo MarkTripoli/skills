@@ -1,5 +1,13 @@
 # @marktripoli/skills
 
+## 6.3.1
+
+### Patch Changes
+
+- [`a7b2e10`](https://github.com/MarkTripoli/skills/commit/a7b2e101c21a922b0fe08355c8e80c662e9209b8) Thanks [@Triippz](https://github.com/Triippz)! - Make `/describe-pr` explain the changed system rule before showing observed outcomes. Ask for a local draft to get the same reviewer brief without publishing. GitHub delivery still requires current hosted proof and a separate evidence comment.
+
+- [`e1f263a`](https://github.com/MarkTripoli/skills/commit/e1f263aefecd8fe6e560910b930d8b75cc6d6373) Thanks [@Triippz](https://github.com/Triippz)! - Install delivery phases such as `/record-evidence`, `/review-code`, and `/describe-pr` without installing `/deliver`. Each phase ships with the shared checker it needs; `/deliver` calls the same phases and still enforces the task’s evidence and publication requirements.
+
 ## 6.3.0
 
 ### Minor Changes
